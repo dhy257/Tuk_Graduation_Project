@@ -1,4 +1,4 @@
-package com.graduationwork.back_end;
+package com.graduationwork.back_end.user;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
@@ -9,7 +9,7 @@ public class User {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id") // DB의 기본키 컬럼명 "id"와 일치
+    @Column(name = "id")  // DB 컬럼명과 일치
     private Long id;
 
     private String username;
