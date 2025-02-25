@@ -15,6 +15,7 @@ import com.example.frontend.LoginScreen
 import com.example.frontend.MainScreen
 import com.example.frontend.ReciptScreen
 import com.example.frontend.RegisterScreen
+import com.example.frontend.UserRecommendScreen
 import com.example.frontend.Routes
 import com.example.frontend.SettingScreen
 import com.example.frontend.historyListState
@@ -79,6 +80,11 @@ fun FreshCheckApp() {
             // 설정 추가
             composable(Routes.SettingScreen) {
                 SettingScreen(navController)
+            }
+
+            // 설정 추가
+            composable(Routes.UserRecommendScreen) {
+                UserRecommendScreen(navController)
             }
 
         })

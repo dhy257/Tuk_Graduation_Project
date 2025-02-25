@@ -1,6 +1,8 @@
 package com.example.frontend
 
-import androidx.activity.compose.BackHandler
+import android.Manifest
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -19,19 +21,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.frontend.extrafunc.BottomNavigationBar
-import com.example.frontend.extrafunc.navigateSafely
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
-
 
 @Composable
 fun CalendarScreen(navController: NavController) {
@@ -41,117 +43,206 @@ fun CalendarScreen(navController: NavController) {
     var selectedDate by remember { mutableStateOf<LocalDate?>(null) }
     var showPopup by remember { mutableStateOf(false) }
 
-    val ingredientsByDate = remember { mutableStateMapOf<LocalDate, List<Ingredient>>() }
-    ingredientsByDate.clear()
-    fridgeList.groupBy { it.expiryDate }.forEach { (date, ingredients) ->
-        ingredientsByDate[date] = ingredients
+    val context = LocalContext.current
+
+    //앱 내 재료 데이터 (항상 정상 표시됨)
+    val ingredientsByDate = remember {
+        mutableStateMapOf<LocalDate, List<Ingredient>>().apply {
+            fridgeList.groupBy { it.expiryDate }.forEach { (date, ingredients) ->
+                this[date] = ingredients
+            }
+        }
     }
 
-    BackHandler {
-        // 뒤로 가기 방지
+    //캘린더 권한 확인
+    var hasCalendarPermission by remember { mutableStateOf(checkCalendarPermission(context)) }
+    val permissionLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
+            hasCalendarPermission = isGranted
+        }
+
+    //최초 실행 시 권한 요청 (거부해도 앱 정상 작동)
+    LaunchedEffect(Unit) {
+        permissionLauncher.launch(Manifest.permission.READ_CALENDAR)
     }
 
-    Image(
+    //기본 캘린더 일정 가져오기 (권한이 있을 때만)
+    val calendarEvents = if (hasCalendarPermission) {
+        selectedDate?.let { getCalendarEvents(context, it) } ?: emptyList()
+    } else {
+        listOf("기본 캘린더 일정 없음")
+    }
+
+    // 가장 외부 배경색 맞추기 박스
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            //하단 바 맞추기
-            .padding(
-                bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-            ),
-        painter = painterResource(R.drawable.calendar_background),
-        contentDescription = null,
-        contentScale = ContentScale.Crop
-    )
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .background(color = Color(0xFF90CAF8))
     ) {
-        Image(
-            painter = painterResource(id = R.drawable.back_arrow),
-            contentDescription = "뒤로 가기",
-            modifier = Modifier
-                .size(40.dp)
-                .clickable { navController.popBackStack() }
-        )
-    }
 
-    Box {
-        Text(
-            modifier = Modifier.padding(25.dp, 115.dp),
-            text = "소비기한이 다가오고 있어요",
-            fontSize = 25.sp,
-            fontFamily = pretendard,
-            fontWeight = FontWeight(900),
-            color = Color(0xFF1A72D3)
-        )
-    }
-
-    Column(
-        modifier = Modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Spacer(modifier = Modifier.height(185.dp))
-
+        // 배경 이미지 박스
         Box(
             modifier = Modifier
-                .fillMaxWidth()
-                .wrapContentHeight()
-                .background(color = Color.White, shape = RoundedCornerShape(size = 20.dp))
+                .fillMaxSize()
+                .padding(
+                    top = WindowInsets.statusBars.asPaddingValues()
+                        .calculateTopPadding(), // 상단바만큼 패딩
+                    bottom = WindowInsets.navigationBars.asPaddingValues()
+                        .calculateBottomPadding() // 하단바만큼 패딩
+                )
         ) {
+
+            // 배경 이미지 (꽉 채우기)
+            Image(
+                modifier = Modifier.fillMaxSize(),
+                painter = painterResource(R.drawable.main_screen),
+                contentDescription = null,
+                contentScale = ContentScale.FillBounds
+            )
+
+            // 탑바 추가
+            DynamicTopBar(navController = navController, currentRoute = "CalendarScreen")
+            // 내용물을 세로로 정렬하기 위한 박스1
             Column(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                CalendarHeader(selectedMonth) { newMonth -> selectedMonth = newMonth }
-                DaysOfWeekHeader()
+                //제목 위치
+                Text(
+                    text = "캘린더",
+                    fontSize = 30.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFF1A72D3),
+                    modifier = Modifier
+                        .fillMaxWidth(),
+                    textAlign = TextAlign.Center
+                )
+                // 자연스러움을 위한 박스
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(16.dp),
+                    contentAlignment = Alignment.Center
+                ) {
 
-                CalendarGrid(
-                    selectedMonth = selectedMonth,
-                    currentYear = currentYear,
-                    today = today,
-                    onDateSelected = { date ->
-                        if (ingredientsByDate[date]?.isNotEmpty() == true) {
-                            selectedDate = date
-                            showPopup = true
+                    // 실제 내용물이 담기는 컬럼
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(
+                                top = WindowInsets.statusBars.asPaddingValues()
+                                    .calculateTopPadding(),
+                                bottom = WindowInsets.navigationBars.asPaddingValues()
+                                    .calculateBottomPadding()
+                            ),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center // 세로 중앙
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .wrapContentHeight()
+                                .background(
+                                    color = Color.White,
+                                    shape = RoundedCornerShape(size = 20.dp)
+                                )
+                        ) {
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+
+                                Text(
+                                    text = "소비기한이 다가오고 있어요",
+                                    fontSize = 25.sp,
+                                    fontWeight = FontWeight(900),
+                                    color = Color(0xFF1A72D3)
+                                )
+
+                                CalendarHeader(selectedMonth) { newMonth ->
+                                    selectedMonth = newMonth
+                                }
+                                DaysOfWeekHeader()
+
+                                CalendarGrid(
+                                    selectedMonth = selectedMonth,
+                                    currentYear = currentYear,
+                                    today = today,
+                                    onDateSelected = { date ->
+                                        selectedDate = date
+                                        showPopup = true
+                                    },
+                                    ingredientsByDate = ingredientsByDate
+                                )
+                            }
                         }
-                    },
-                    ingredientsByDate = ingredientsByDate
+
+                    }
+                }
+            }
+            // 하단 바 추가
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.Bottom
+            ) {
+                BottomNavigationBar(
+                    selectedTab = "Main",
+                    onTabSelected = { },
+                    navController = navController
                 )
             }
-
         }
-        Spacer(modifier = Modifier.weight(1f))
-
-        BottomNavigationBar(
-            selectedTab = "Main", onTabSelected = {
-            }, navController = navController
-        )
     }
 
-    // 재료 목록 팝업
+    //기존 디자인 유지하면서 재료 및 일정 팝업 표시
     if (showPopup && selectedDate != null) {
         AlertDialog(
             onDismissRequest = { showPopup = false },
-            title = { Text(text = "${selectedDate?.format(DateTimeFormatter.ofPattern("yyyy-MM-dd"))} 재료 목록") },
+            title = { Text(text = "${selectedDate?.format(DateTimeFormatter.ofPattern("yyyy-MM-dd"))} 일정 및 재료") },
             text = {
                 Column {
+                    Text("앱 내 재료 목록", fontWeight = FontWeight.Bold)
                     ingredientsByDate[selectedDate]?.forEach { ingredient ->
                         Text(text = "• ${ingredient.name} (${ingredient.state})", fontSize = 16.sp)
+                    }
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    //기본 캘린더 일정 (권한이 있는 경우만 표시)
+                    Text("기본 캘린더 일정", fontWeight = FontWeight.Bold)
+                    calendarEvents.forEach { event ->
+                        Text(text = "• $event", fontSize = 16.sp)
                     }
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showPopup = false }) {
-                    Text("닫기")
+                Row {
+                    TextButton(onClick = { showPopup = false }) {
+                        Text("닫기")
+                    }
+                    if (hasCalendarPermission) {
+                        TextButton(onClick = {
+                            selectedDate?.let { date ->
+                                addExpiryToCalendar(context, ingredientsByDate[date] ?: emptyList())
+                            }
+                        }) {
+                            Text("캘린더에 추가")
+                        }
+                    } else {
+                        //"캘린더 권한 요청" 버튼 추가
+                        TextButton(onClick = {
+                            permissionLauncher.launch(Manifest.permission.READ_CALENDAR)
+                        }) {
+                            Text("캘린더 권한 요청")
+                        }
+                    }
                 }
             }
         )
     }
-}
 
+}
 
 /** 캘린더 상단 (월 선택 + 오늘 날짜로 이동 버튼) */
 @Composable
@@ -382,6 +473,8 @@ val categoryColorMap = mapOf(
     "조미식품" to Color(0xFFFF69B4),  // 핑크
     "즉석식품" to Color(0xFF808080)   // 회색
 )
+
+
 @Preview(showBackground = true)
 @Composable
 fun PreviewCalendarScreen() {
@@ -431,7 +524,6 @@ fun PreviewCalendarScreen() {
                 category = "육류",
                 state = IngredientState.WASTED
             ),
-
 
 
             )

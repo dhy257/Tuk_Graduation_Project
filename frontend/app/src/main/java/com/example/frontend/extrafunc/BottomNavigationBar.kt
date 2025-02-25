@@ -35,9 +35,9 @@ fun BottomNavigationBar(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            //하단 바 맞추기
-            .padding(bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()),
-        horizontalArrangement = Arrangement.SpaceEvenly,
+        //하단 바 맞추기
+        //.padding(bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()),
+        ,horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically
     ) {
         // 좌측 버튼: IngredientScreen으로 이동
