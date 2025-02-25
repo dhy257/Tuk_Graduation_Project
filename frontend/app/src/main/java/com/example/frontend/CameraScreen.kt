@@ -104,23 +104,8 @@ fun CameraScreen(navController: NavController) {
             previewView
         }, modifier = Modifier.fillMaxSize())
 
-        // 뒤로가기 버튼
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Image(
-                painter = painterResource(id = R.drawable.back_arrow),
-                contentDescription = "뒤로 가기",
-                modifier = Modifier
-                    .size(40.dp)
-                    .clickable {
-                        navController.popBackStack()
-                    }
-            )
-        }
+        // 탑바 추가
+        DynamicTopBar(navController = navController, currentRoute = "CameraScreen")
 
         // 하단 버튼 UI
         Row(
@@ -266,21 +251,7 @@ fun CameraScreenPreview() {
     Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
 
         // 뒤로가기 버튼
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Image(
-                painter = painterResource(id = R.drawable.back_arrow),
-                contentDescription = "뒤로 가기",
-                modifier = Modifier
-                    .size(40.dp)
-                    .clickable {
-                    }
-            )
-        }
+        DynamicTopBar(navController = rememberNavController(), currentRoute = "CamerScreen")
 
         Row(
             modifier = Modifier

@@ -18,66 +18,78 @@ import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
 @Composable
-fun DDayBar(
-    //fridgeList: List<Ingredient>
-    //historyList: SnapshotStateList<Ingredient>
-) {
+fun DDayBar() {
     val sortedIngredients = fridgeList
-        .filter { it.state == IngredientState.FRESH } // 신선 상태만 필터링
-        .sortedBy { it.expiryDate } // 유통기한이 빠른 순으로 정렬
-        .take(3) // 가장 빠른 3개만 선택
+        .filter { it.state == IngredientState.FRESH }
+        .sortedBy { it.expiryDate }
+        .take(3)
+
     Log.d("FridgeListLog", "DDayBar에 전달된 fridgeList: $fridgeList")
 
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.SpaceEvenly,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = "Today",
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Bold,
-            color = Color(0xFF1A72D3)
-        )
+    if (sortedIngredients.isEmpty()) {
+        // ✅ 재료가 없을 때 가운데 정렬된 메시지 표시
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(115.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = "유통기한이 임박한 재료가 없습니다",
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.Gray
+            )
+        }
+    } else {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "Today",
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color(0xFF1A72D3)
+            )
 
-        sortedIngredients.forEach { ingredient ->
-            val dDay = ChronoUnit.DAYS.between(LocalDate.now(), ingredient.expiryDate).toInt()
+            sortedIngredients.forEach { ingredient ->
+                val dDay = ChronoUnit.DAYS.between(LocalDate.now(), ingredient.expiryDate).toInt()
 
-            //D-Day에 따른 색상 설정
-            val dDayColor = when {
-                dDay == 0 -> Color(0xFFD32F2F) // 당일 (빨강)
-                dDay in 1..3 -> Color(0xFFFFA000) // 1~3일 (주황)
-                else -> Color(0xFF388E3C) // 4일 이상 (초록)
+                // ✅ D-Day 색상 설정
+                val dDayColor = when {
+                    dDay == 0 -> Color(0xFFD32F2F) // 당일 (빨강)
+                    dDay in 1..3 -> Color(0xFFFFA000) // 1~3일 (주황)
+                    else -> Color(0xFF388E3C) // 4일 이상 (초록)
+                }
+
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Image(
+                        painter = painterResource(id = getImageForCategory(ingredient.category)),
+                        contentDescription = ingredient.name,
+                        modifier = Modifier
+                            .size(40.dp)
+                            .background(Color.White, shape = CircleShape)
+                            .padding(5.dp)
+                    )
+                    Text(
+                        text = "D-$dDay",
+                        fontSize = 12.sp,
+                        color = dDayColor
+                    )
+                    Text(
+                        text = ingredient.name,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFF1A72D3)
+                    )
+                }
             }
-
-
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-
-                Image(
-                    painter = painterResource(id = getImageForCategory(ingredient.category)),
-                    contentDescription = ingredient.name,
-                    modifier = Modifier
-                        .size(40.dp)
-                        .background(Color.White, shape = CircleShape)
-                        .padding(5.dp)
-                )
-                Text(
-                    text = "D-$dDay",
-                    fontSize = 12.sp,
-                    color = dDayColor //D-Day 색상 적용
-                )
-                Text(
-                    text = ingredient.name,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFF1A72D3)
-                )
-            }
-
         }
     }
 }

@@ -1,4 +1,3 @@
-
 package com.example.frontend
 
 import android.util.Log
@@ -6,39 +5,20 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.getValue
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-
-import androidx.compose.runtime.remember
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.frontend.extrafunc.BottomNavigationBar
@@ -46,227 +26,160 @@ import com.example.frontend.extrafunc.BottomNavigationBar
 @Preview(showBackground = true)
 @Composable
 fun PreviewMainScreen() {
-    MainScreen(
-        navController = rememberNavController()
-    )
+    MainScreen(navController = rememberNavController())
 }
 
 @Composable
-fun MainScreen(
-    navController: NavController
-) {
+fun MainScreen(navController: NavController) {
     var selectedTab by remember { mutableStateOf("Main") }
 
-    //var fridgeList by remember { mutableStateOf(fridgeList) }
+    // 뒤로 가기 방지
+    BackHandler { }
 
-    BackHandler {
-        // 뒤로 가기 버튼을 눌렀을 때 아무 동작도 하지 않도록 설정
-    }
-
-    Image(
-        modifier = Modifier.fillMaxSize()
-            .padding(bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()),
-        painter = painterResource(R.drawable.main_screen),
-        contentDescription = null,
-        contentScale = ContentScale.Crop
-    )
-
-    Row(
+    // 가장 외부 배경색 맞추기 박스
+    Box(
         modifier = Modifier
-            .fillMaxWidth()
-            .padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .fillMaxSize()
+            .background(color = Color(0xFF90CAF8))
     ) {
-        Image(
-            painter = painterResource(id = R.drawable.alarm_icon),
-            contentDescription = "알람 버튼",
-            modifier = Modifier
-                .size(40.dp)
-                .clickable {
-                    //navController
-                }
-        )
-    }
 
-    Box {
-        Text(
-            modifier = Modifier.padding(25.dp, 115.dp),
-            text = "식재료 관리하기",
-            fontSize = 30.sp,
-            fontFamily = pretendard,
-            fontWeight = FontWeight(900),
-            color = Color(0xFF1A72D3)
-        )
-    }
-
-    LaunchedEffect(fridgeList) {
-        Log.d("FridgeListLog", "현재 냉장고 리스트: $fridgeList")
-    }
-
-    Column(
-        modifier = Modifier.fillMaxSize()
-    ) {
-        Spacer(modifier = Modifier.height(190.dp))
+        // 배경 이미지 박스
         Box(
             modifier = Modifier
-                .fillMaxWidth()
-                .wrapContentHeight()
-                .background(color = Color(0xFFEAF6FF))
+                .fillMaxSize()
+                .padding(
+                    top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding(),
+                    bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+                )
         ) {
-            DDayBar() // 냉장고 리스트에서 유통기한 가까운 3개 표시
-        }
+            // 배경 이미지 (꽉 채우기)
+            Image(
+                modifier = Modifier.fillMaxSize(),
+                painter = painterResource(R.drawable.main_screen),
+                contentDescription = null,
+                contentScale = ContentScale.FillBounds
+            )
 
+            // 탑바 추가
+            DynamicTopBar(navController = navController, currentRoute = "mainScreen")
+
+            // 내용물을 세로로 정렬하기 위한 박스1
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                // 제목 위치 적용
+                Text(
+                    text = "식재료 관리하기",
+                    fontSize = 30.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFF1A72D3),
+                    modifier = Modifier
+                        .fillMaxWidth(),
+                    textAlign = TextAlign.Center
+                )
+
+                // 자연스러움을 위한 박스
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(16.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    // 실제 내용물이 담기는 컬럼
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(
+                                top = WindowInsets.statusBars.asPaddingValues()
+                                    .calculateTopPadding(),
+                                bottom = WindowInsets.navigationBars.asPaddingValues()
+                                    .calculateBottomPadding()
+                            ),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        // 냉장고 리스트 D-Day 바
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .wrapContentHeight()
+                                .background(color = Color(0xFFEAF6FF))
+                        ) {
+                            DDayBar()
+                        }
+
+                        Spacer(modifier = Modifier.height(20.dp))
+
+                        // 기능 버튼들 (Analysis, Calendar, Sharing, Ingredient)
+                        Row {
+                            FeatureButton("Analysis", R.drawable.analysis_icon) {
+                                navController.navigate(Routes.AnalysisScreen)
+                            }
+                            Spacer(modifier = Modifier.width(10.dp))
+                            FeatureButton("Calendar", R.drawable.calendar_icon) {
+                                navController.navigate(Routes.CalendarScreen)
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        Row {
+                            FeatureButton("Sharing", R.drawable.sharing_icon) {
+                                navController.navigate(Routes.UserRecommendScreen)
+                            }
+                            Spacer(modifier = Modifier.width(10.dp))
+                            FeatureButton("Ingredient", R.drawable.ingredient_icon) {
+                                navController.navigate(Routes.FridgeScreen)
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 하단 네비게이션 바 추가
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.Bottom
+            ) {
+                BottomNavigationBar(
+                    selectedTab = selectedTab,
+                    onTabSelected = { selectedTab = it },
+                    navController = navController
+                )
+            }
+        }
     }
+}
 
-
-
-    Column(
-        modifier = Modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally
+//버튼 공통 컴포넌트
+@Composable
+fun FeatureButton(text: String, iconRes: Int, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .size(115.dp)
+            .background(color = Color(0xFFEAF6FF), shape = RoundedCornerShape(size = 20.dp))
+            .clickable { onClick() }
     ) {
-        Spacer(modifier = Modifier.height(372.dp))
-        Row {
-            Box(modifier = Modifier
-                .size(115.dp)
-                .background(
-                    color = Color(0xFFEAF6FF), shape = RoundedCornerShape(size = 20.dp)
-                )
-                .clickable {
-                    navController.navigate(Routes.AnalysisScreen)
-                }) {
-                Icon(
-                    modifier = Modifier
-                        .padding(horizontal = 29.71.dp, vertical = 16.05.dp)
-                        .width(60.79427.dp)
-                        .height(72.08463.dp),
-                    painter = painterResource(R.drawable.analysis_icon),
-                    contentDescription = "Analysis Icon",
-                    tint = Color(0xFF3FA4F4)
-                )
-
-                Text(
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(10.dp),
-                    text = "Analysis",
-                    fontSize = 15.sp,
-                    fontFamily = pretendard,
-                    fontWeight = FontWeight(700),
-                    color = Color(0xFF3FA4F4)
-                )
-            }
-
-            Spacer(modifier = Modifier.width(10.dp))
-
-            Box(modifier = Modifier
-                .size(115.dp)
-                .background(
-                    color = Color(0xFFEAF6FF), shape = RoundedCornerShape(size = 20.dp)
-                )
-                .clickable {
-                    navController.navigate(Routes.CalendarScreen)
-                }) {
-                Icon(
-                    modifier = Modifier
-                        .padding(horizontal = 29.71.dp, vertical = 16.05.dp)
-                        .width(60.79427.dp)
-                        .height(72.08463.dp),
-                    painter = painterResource(R.drawable.calendar_icon),
-                    contentDescription = "Analysis Icon",
-                    tint = Color(0xFF3FA4F4)
-                )
-
-                Text(
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(10.dp),
-                    text = "Calendar",
-                    fontSize = 15.sp,
-                    fontFamily = pretendard,
-                    fontWeight = FontWeight(700),
-                    color = Color(0xFF3FA4F4)
-                )
-            }
-
-
-        }
-
-        Spacer(modifier = Modifier.height(10.dp))
-
-        Row {
-            Box(modifier = Modifier
-                .size(115.dp)
-                .background(
-                    color = Color(0xFFEAF6FF), shape = RoundedCornerShape(size = 20.dp)
-                )
-                .clickable {
-
-                }) {
-                Icon(
-                    modifier = Modifier
-                        .padding(horizontal = 29.71.dp, vertical = 16.05.dp)
-                        .width(60.79427.dp)
-                        .height(72.08463.dp),
-                    painter = painterResource(R.drawable.sharing_icon),
-                    contentDescription = "Analysis Icon",
-                    tint = Color(0xFF3FA4F4)
-                )
-
-                Text(
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(10.dp),
-                    text = "Sharing",
-                    fontSize = 15.sp,
-                    fontFamily = pretendard,
-                    fontWeight = FontWeight(700),
-                    color = Color(0xFF3FA4F4)
-                )
-            }
-
-            Spacer(modifier = Modifier.width(10.dp))
-
-            Box(modifier = Modifier
-                .size(115.dp)
-                .background(
-                    color = Color(0xFFEAF6FF), shape = RoundedCornerShape(size = 20.dp)
-                )
-                .clickable {
-                    navController.navigate(Routes.FridgeScreen)
-                }) {
-                Icon(
-                    modifier = Modifier
-                        .padding(horizontal = 29.71.dp, vertical = 16.05.dp)
-                        .width(60.79427.dp)
-                        .height(72.08463.dp),
-                    painter = painterResource(R.drawable.ingredient_icon),
-                    contentDescription = "Analysis Icon",
-                    tint = Color(0xFF3FA4F4)
-                )
-
-                Text(
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(10.dp),
-                    text = "Ingredient",
-                    fontSize = 15.sp,
-                    fontFamily = pretendard,
-                    fontWeight = FontWeight(700),
-                    color = Color(0xFF3FA4F4)
-                )
-            }
-
-        }
-
-        Spacer(modifier = Modifier.weight(1f))
-
-        // 하단 네비게이션 바 추가
-        BottomNavigationBar(
-            selectedTab = selectedTab,
-            onTabSelected = { selectedTab = it },
-            navController = navController
+        Icon(
+            modifier = Modifier
+                .padding(horizontal = 29.71.dp, vertical = 16.05.dp)
+                .width(60.8.dp)
+                .height(72.08.dp),
+            painter = painterResource(iconRes),
+            contentDescription = text,
+            tint = Color(0xFF3FA4F4)
         )
-
-    } //column
-
+        Text(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(10.dp),
+            text = text,
+            fontSize = 15.sp,
+            fontFamily = pretendard,
+            fontWeight = FontWeight(700),
+            color = Color(0xFF3FA4F4)
+        )
+    }
 }
