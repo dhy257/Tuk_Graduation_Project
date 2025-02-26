@@ -24,7 +24,8 @@ public class SecurityConfig {
                                 "/item/**",
                                 "/api/cart/**",
                                 "/api/recommend/**",
-                                "/recommend/**"
+                                "/notification/**",  // ✅ 알림 API 허용
+                                "/api/cart/**"  // ✅ 모든 `/cart/**` API를 허용
                         ).permitAll()
                         .anyRequest().authenticated() // 나머지는 인증 필요
                 )

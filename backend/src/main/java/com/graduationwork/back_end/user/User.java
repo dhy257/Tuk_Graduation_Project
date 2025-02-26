@@ -9,7 +9,9 @@ public class User {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id")  // DB 컬럼명과 일치
+
+    @Column(name = "id")  // DB 기본키 컬럼명 "id"와 일치
+
     private Long id;
 
     private String username;

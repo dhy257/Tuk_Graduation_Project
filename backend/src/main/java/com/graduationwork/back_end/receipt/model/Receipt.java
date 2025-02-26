@@ -3,6 +3,7 @@ package com.graduationwork.back_end.receipt.model;
 import com.graduationwork.back_end.user.User;
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
+
 import java.time.LocalDateTime;
 import java.util.List;
 
