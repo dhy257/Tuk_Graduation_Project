@@ -19,14 +19,17 @@ public class AuthController {
     // 회원가입
     @PostMapping("/register")
     public ResponseEntity<String> signup(@RequestBody User user) {
-        userService.registerUser(user.getUsername(), user.getEmail(), user.getPassword());
+        // 기존에는 username, email, password만 사용했지만, 이제 pushToken과 timezone도 포함됩니다.
+        userService.registerUser(user.getUsername(), user.getEmail(), user.getPassword(), user.getPushToken(), user.getTimezone());
         return ResponseEntity.ok("회원가입 성공");
     }
 
     // 로그인
     @PostMapping("/login")
-    public ResponseEntity<String> login(@RequestBody User user) {
-        userService.authenticate(user.getEmail(), user.getPassword());
+    public ResponseEntity<String> login(@RequestBody User user, HttpServletRequest request) {
+        User authenticatedUser = userService.authenticate(user.getEmail(), user.getPassword());
+        HttpSession session = request.getSession();
+        session.setAttribute("user", authenticatedUser);
         return ResponseEntity.ok("로그인 성공");
     }
 
@@ -34,7 +37,6 @@ public class AuthController {
     @PostMapping("/logout")
     public ResponseEntity<String> logout(HttpServletRequest request) {
         HttpSession session = request.getSession(false); // 기존 세션 가져오기 (없으면 null 반환)
-
         if (session != null) {
             session.invalidate(); // 세션 무효화 (로그아웃 처리)
             return ResponseEntity.ok("✅ 로그아웃 성공!");

@@ -6,35 +6,37 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
+@Table(name = "item")
 public class Item {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id") // DB 기본키 컬럼 "id"
     private Long id;
 
-    // Receipt와 다대일 관계 (외래키: receipt_id)
-    @ManyToOne
+    // ManyToOne : Item은 Receipt에 속함 (참조 컬럼: receipt_id → receipt.id)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "receipt_id", nullable = false)
     @JsonIgnore
     private Receipt receipt;
 
     @Column(nullable = false)
-    private String name;  // 상품명
+    private String name;
 
     @Column(nullable = false)
-    private String category;  // 카테고리
+    private String category;
 
-    private LocalDate expirationDate;  // 유통기한
+    @Column(name = "expiration_date")
+    private LocalDate expirationDate;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private ItemStatus status = ItemStatus.보관중;
 
-    @Column(nullable = false, updatable = false)
+    @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
-    // Getters and Setters
-
+    // Getters & Setters
     public Long getId() {
         return id;
     }

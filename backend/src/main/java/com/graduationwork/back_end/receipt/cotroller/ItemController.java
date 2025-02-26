@@ -62,7 +62,7 @@ public class ItemController {
 
     @GetMapping("/storage")
     public ResponseEntity<List<ItemDto>> getStorageItems(@RequestParam("userId") Long userId) {
-        List<Item> items = itemRepository.findByStatusAndReceiptUserUserId(ItemStatus.보관중, userId);
+        List<Item> items = itemRepository.findByStatusAndReceipt_User_Id(ItemStatus.보관중, userId);
         List<ItemDto> responseDto = items.stream()
                 .map(ItemDto::new)
                 .collect(Collectors.toList());
@@ -96,7 +96,7 @@ public class ItemController {
         // 2. 수동 등록용 Receipt 생성 (영수증 이미지/텍스트는 없음)
         Receipt receipt = new Receipt();
         receipt.setUser(user);
-        receipt.setReceiptImage(null);
+        receipt.setReceiptImage("");  // 🔥 빈 문자열로 설정하여 null 방지
         receipt.setReceiptText("Manual entry");
         Receipt savedReceipt = receiptRepository.save(receipt);
 
@@ -120,5 +120,4 @@ public class ItemController {
                 .collect(Collectors.toList());
         return ResponseEntity.ok(responseDto);
     }
-
 }

@@ -10,8 +10,7 @@ public class UserService {
     private UserRepository userRepository;
 
     // 회원가입
-    public void registerUser(String username, String email, String password) {
-
+    public void registerUser(String username, String email, String password, String pushToken, String timezone) {
         // 비밀번호 암호화
         BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
         String encodedPassword = passwordEncoder.encode(password);
@@ -19,25 +18,22 @@ public class UserService {
         User user = new User();
         user.setUsername(username);
         user.setEmail(email);
-        user.setPassword(encodedPassword); // 암호화된 비밀번호
+        user.setPassword(encodedPassword);
+        user.setPushToken(pushToken);
+        user.setTimezone(timezone);
 
-        // created_at ???
-
-        // DB에 저장
         userRepository.save(user);
     }
 
     // 로그인
     public User authenticate(String email, String password) {
-        User user = userRepository.findByEmail(email).orElseThrow(() -> new RuntimeException("user를 찾을 수 없음"));
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("user를 찾을 수 없음"));
 
-        // 암호화된 비밀번호와 비교
         BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
         if (!passwordEncoder.matches(password, user.getPassword())) {
             throw new RuntimeException("유효하지 않은 비밀번호");
         }
-
-        return user;  // -> 로그인 성공
+        return user;
     }
-
 }
