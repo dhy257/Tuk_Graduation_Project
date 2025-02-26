@@ -1,6 +1,7 @@
 package com.example.frontend
 
 object Routes {
+    var LoadingScreen = "LoadingScreen"
     var LoginScreen = "LoginScreen"
     var RegisterScreen = "RegisterScreen"
     var MainScreen = "MainScreen"

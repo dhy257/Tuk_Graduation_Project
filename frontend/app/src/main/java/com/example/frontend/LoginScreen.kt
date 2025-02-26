@@ -1,6 +1,5 @@
 package com.example.frontend
 
-import android.content.Context
 import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -15,10 +14,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -27,230 +23,221 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.frontend.extrafunc.CustomAlertDialog
+import androidx.compose.foundation.layout.*
+import androidx.compose.ui.platform.LocalContext
+import com.example.frontend.api.RetrofitClient
+import com.example.frontend.model.LoginRequest
+import com.example.frontend.extrafunc.CustomTextField
+import com.example.frontend.utils.SecurePreferences
+import okhttp3.ResponseBody
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
 
+@Composable
+fun LoginScreen(
+    navController: NavController
+) {
+    val context = LocalContext.current
+    val securePrefs = remember { SecurePreferences.getInstance(context) }
+
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var showDialog by remember { mutableStateOf(false) } // 로그인 성공 팝업
+    var showErrorDialog by remember { mutableStateOf(false) } // 로그인 실패 팝업
+
+    //앱 실행 시 자동 로그인 체크
+    LaunchedEffect(Unit) {
+        if (securePrefs.isLoggedIn()) {
+            navController.navigate("MainScreen") { popUpTo("LoginScreen") { inclusive = true } }
+        }
+    }
+
+
+    //로그인 요청 함수
+    val loginUser = {
+        RetrofitClient.instance.loginUser(LoginRequest(email, password)).enqueue(object : Callback<ResponseBody> {
+            override fun onResponse(call: Call<ResponseBody>, response: Response<ResponseBody>) {
+                if (response.isSuccessful) {
+                    Log.d("Login", "로그인 성공: ${response.body()?.string()}")
+
+                    // 로그인 정보 저장
+                    securePrefs.saveLoginInfo(email, password)
+
+                    // 로그인 성공 후 메인 화면 이동
+                    showDialog = true
+                } else {
+                    Log.e("Login", "로그인 실패: HTTP ${response.code()}")
+                    showErrorDialog = true
+                }
+            }
+
+            override fun onFailure(call: Call<ResponseBody>, t: Throwable) {
+                Log.e("Login", "네트워크 오류: ${t.message}")
+                showErrorDialog = true
+            }
+        })
+    }
+    // 가장 외부 배경색 맞추기 박스
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(color = Color(0xFF90CAF8))
+    ) {
+        // 배경 이미지 박스
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(
+                    top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding(),
+                    bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+                )
+        ) {
+            // 배경 이미지
+            Image(
+                modifier = Modifier.fillMaxSize(),
+                painter = painterResource(R.drawable.login),
+                contentDescription = null,
+                contentScale = ContentScale.FillBounds
+            )
+
+            // 내용물을 세로로 정렬하기 위한 박스1
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                // 자연스러움을 위한 박스
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(16.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    // 실제 내용물이 담기는 컬럼
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(
+                                top = WindowInsets.statusBars.asPaddingValues()
+                                    .calculateTopPadding(),
+                                bottom = WindowInsets.navigationBars.asPaddingValues()
+                                    .calculateBottomPadding()
+                            ),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Text(
+                            text = "환영합니다!",
+                            fontSize = 40.sp,
+                            fontFamily = pretendard,
+                            fontWeight = FontWeight(900),
+                            color = Color(0xFF1045A1)
+                        )
+
+                        Spacer(modifier = Modifier.height(35.dp))
+
+                        CustomTextField(
+                            value = email,
+                            onValueChange = { email = it },
+                            label = "Email",
+                            iconRes = R.drawable.email_icon
+                        )
+
+                        Spacer(modifier = Modifier.height(17.dp))
+
+                        CustomTextField(
+                            value = password,
+                            onValueChange = { password = it },
+                            label = "Password",
+                            isPassword = true,
+                            iconRes = R.drawable.password_icon
+                        )
+
+                        Spacer(modifier = Modifier.height(35.dp))
+
+                        Button(
+                            onClick = { loginUser() },
+                            modifier = Modifier
+                                .shadow(
+                                    elevation = 4.dp,
+                                    spotColor = Color(0x40000000),
+                                    ambientColor = Color(0x40000000)
+                                )
+                                .width(323.dp)
+                                .background(
+                                    color = Color(0xFF63B4F6),
+                                    shape = RoundedCornerShape(size = 10.dp)
+                                ),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFF63B4F6)
+                            )
+                        ) {
+                            Text(
+                                text = "로그인",
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight(500),
+                                color = Color(0xFFEAF6FF)
+                            )
+                        }
+
+                        if (showDialog) {
+                            CustomAlertDialog(
+                                title = "로그인 성공",
+                                message = "환영합니다!",
+                                onDismiss = { showDialog = false },
+                                onConfirm = {
+                                    showDialog = false
+                                    navController.navigate(Routes.MainScreen) // 로그인 후 메인 화면으로 이동
+                                }
+                            )
+                        }
+
+                        if (showErrorDialog) {
+                            CustomAlertDialog(
+                                title = "로그인 실패",
+                                message = "잘못된 이메일 또는 비밀번호입니다.",
+                                onDismiss = { showErrorDialog = false },
+                                onConfirm = { showErrorDialog = false }
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(18.dp))
+
+                        Row {
+                            Text(
+                                text = "계정이 없나요?",
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight(300),
+                                color = Color(0xFF63B4F6)
+                            )
+
+                            Spacer(modifier = Modifier.width(10.dp))
+
+                            Text(
+                                text = "회원가입",
+                                modifier = Modifier.clickable { navController.navigate(Routes.RegisterScreen) },
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight(900),
+                                color = Color(0xFF1D85E6)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
 
 @Preview(showBackground = true)
 @Composable
 fun PreviewLoginScreen() {
-    LoginScreen(
-        navController = rememberNavController(), context = null
-
-    )
-}
-
-@Composable
-fun LoginScreen(
-    navController: NavController, context: Context?
-) {
-
-    val sharedPreferences = context?.getSharedPreferences("UserPrefs", Context.MODE_PRIVATE)
-
-
-    var email by remember {
-        mutableStateOf("")
-    }
-
-    var password by remember {
-        mutableStateOf("")
-    }
-
-    var userName by remember { mutableStateOf("") } // 사용자 이름 저장
-
-    var showDialog by remember { mutableStateOf(false) } // 팝업 표시 여부
-    var loginSuccess by remember { mutableStateOf(false) } // 로그인 성공 여부
-
-    Image(
-        modifier = Modifier.fillMaxSize(),
-        painter = painterResource(R.drawable.login),
-        contentDescription = "로그인 배경",
-        contentScale = ContentScale.Crop
-    )
-
-    Column(
-        modifier = Modifier
-            //화면 비율 맞추기
-            .fillMaxSize(),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = "환영합니다!",
-            fontSize = 40.sp,
-            fontFamily = pretendard,
-            fontWeight = FontWeight(900),
-            color = Color(0xFF1045A1)
-        )
-
-        Spacer(modifier = Modifier.height(35.dp))
-
-        TextField(value = email,
-            onValueChange = {
-                email = it
-            },
-            modifier = Modifier
-                .width(323.dp)
-                .background(color = Color(0xFFBBDEFA), shape = RoundedCornerShape(size = 10.dp)),
-            colors = TextFieldDefaults.colors(
-                unfocusedContainerColor = Color(0xFFBBDEFA),
-                focusedContainerColor = Color(0xFFBBDEFA),
-                focusedIndicatorColor = Color.Transparent,
-                unfocusedIndicatorColor = Color.Transparent,
-                focusedTextColor = Color(0xFF1045A1),
-                unfocusedTextColor = Color(0xFF1045A1)
-            ),
-            textStyle = TextStyle(
-                fontSize = 20.sp,
-                fontFamily = pretendard,
-                fontWeight = FontWeight(500)
-            ),
-            shape = RoundedCornerShape(size = 10.dp),
-            placeholder = {
-                Text(
-                    text = "Email",
-                    fontSize = 20.sp,
-                    fontFamily = pretendard,
-                    fontWeight = FontWeight(500),
-                    color = Color(0xFFEAF6FF)
-                )
-            },
-            leadingIcon = {
-                Icon(
-                    painter = painterResource(R.drawable.email_icon),
-                    contentDescription = null,
-                    tint = Color.White
-                )
-            })
-
-        Spacer(modifier = Modifier.height(17.dp))
-
-        TextField(value = password,
-            onValueChange = {
-                password = it
-            },
-            modifier = Modifier
-                .width(323.dp)
-                .background(color = Color(0xFFBBDEFA), shape = RoundedCornerShape(size = 10.dp)),
-            colors = TextFieldDefaults.colors(
-                unfocusedContainerColor = Color(0xFFBBDEFA),
-                focusedContainerColor = Color(0xFFBBDEFA),
-                focusedIndicatorColor = Color.Transparent,
-                unfocusedIndicatorColor = Color.Transparent,
-                focusedTextColor = Color(0xFF1045A1),
-                unfocusedTextColor = Color(0xFF1045A1)
-            ),
-            textStyle = TextStyle(
-                fontSize = 20.sp,
-                fontFamily = pretendard,
-                fontWeight = FontWeight(500)
-            ),
-            shape = RoundedCornerShape(size = 10.dp),
-            placeholder = {
-                Text(
-                    text = "Password",
-                    fontSize = 20.sp,
-                    fontFamily = pretendard,
-                    fontWeight = FontWeight(500),
-                    color = Color(0xFFEAF6FF)
-                )
-            },
-            visualTransformation = PasswordVisualTransformation(),
-            leadingIcon = {
-                Icon(
-                    painter = painterResource(R.drawable.password_icon),
-                    contentDescription = null,
-                    tint = Color.White
-                )
-            })
-
-        Spacer(modifier = Modifier.height(35.dp))
-
-        Button(
-            onClick = {
-                if (context != null) { // context가 null이 아닐 때만 실행
-                    Log.i("LogInfo", "Email : $email Password : $password")
-                    val savedEmail = sharedPreferences?.getString("saved_email", null)
-                    val savedPassword = sharedPreferences?.getString("saved_password", null)
-
-                    if (email == savedEmail && password == savedPassword) {
-                        loginSuccess = true
-                        userName = sharedPreferences?.getString("saved_name", "") ?: ""
-                        showDialog = true // 로그인 성공 팝업 표시
-                    } else {
-                        loginSuccess = false
-                        showDialog = true // 로그인 실패 팝업 표시
-                        Log.e("LoginError", "로그인 실패: 이메일 또는 비밀번호가 일치하지 않음")
-                    }
-                }
-            },
-            modifier = Modifier
-                .shadow(
-                    elevation = 4.dp,
-                    spotColor = Color(0x40000000),
-                    ambientColor = Color(0x40000000)
-                )
-                .width(323.dp)
-                .background(color = Color(0xFF63B4F6), shape = RoundedCornerShape(size = 10.dp)),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Color(0xFF63B4F6)
-            )
-        ) {
-            Text(
-                text = "로그인",
-                fontSize = 20.sp,
-                fontFamily = pretendard,
-                fontWeight = FontWeight(500),
-                color = Color(0xFFEAF6FF)
-            )
-        }
-
-        // 로그인 결과 팝업
-        if (showDialog) {
-            CustomAlertDialog(
-                title = if (loginSuccess) "로그인 성공" else "로그인 실패",
-                message = if (loginSuccess) "$userName 님 환영합니다!" else "이메일 또는 비밀번호가 올바르지 않습니다.",
-                onDismiss = { showDialog = false },
-                onConfirm = {
-                    showDialog = false
-                    if (loginSuccess) navController.navigate(Routes.MainScreen)
-                }
-            )
-        }
-
-        Spacer(modifier = Modifier.height(18.dp))
-
-        Row {
-            Text(
-                text = "계정을 가지고 있지 않나요?",
-                fontSize = 15.sp,
-                fontFamily = pretendard,
-                fontWeight = FontWeight(300),
-                color = Color(0xFF63B4F6)
-            )
-
-            Spacer(modifier = Modifier.width(10.dp))
-
-            Text(
-                text = "회원가입", modifier = Modifier.clickable {
-                    navController.navigate(Routes.RegisterScreen)
-                },
-                fontSize = 15.sp,
-                fontFamily = pretendard,
-                fontWeight = FontWeight(900),
-                color = Color(0xFF1D85E6)
-            )
-        }
-
-
-    }
-
-
+    LoginScreen(navController = rememberNavController())
 }
