@@ -4,6 +4,7 @@ import com.graduationwork.back_end.user.User;
 import com.graduationwork.back_end.user.dto.UserResponseDTO;
 import com.graduationwork.back_end.user.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -38,25 +39,32 @@ public class AuthController {
         }
     }
 
-    // 로그인 (세션 저장 추가)
+//    // 로그인
+//    @PostMapping("/login")
+//    public ResponseEntity<String> login(@RequestBody User user) {
+//        userService.authenticate(user.getEmail(), user.getPassword());
+//        return ResponseEntity.ok("로그인 성공");
+//    }
+
     @PostMapping("/login")
-    public ResponseEntity<UserResponseDTO> login(@RequestBody User user, HttpServletRequest request) {
-        try {
-            User authenticatedUser = userService.authenticate(user.getEmail(), user.getPassword(), request);
+    public ResponseEntity<Map<String, Object>> login(@RequestBody User user) {
+        User authenticatedUser = userService.authenticate(user.getEmail(), user.getPassword());
 
-            // DTO 변환 후 반환
-            UserResponseDTO responseDTO = new UserResponseDTO(
-                    authenticatedUser.getUserId(),
-                    authenticatedUser.getUsername(),
-                    authenticatedUser.getEmail(),
-                    "✅ 로그인 성공!"
-            );
-
-            return ResponseEntity.ok(responseDTO);
-
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(new UserResponseDTO(null, null, null, e.getMessage()));
+        if (authenticatedUser == null) {
+            // 로그인 실패 시 JSON 응답 보장
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("error", "❌ 이메일 또는 비밀번호가 잘못되었습니다.");
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(errorResponse);
         }
+
+        // 로그인 성공 시 JSON 응답 반환
+        Map<String, Object> response = new HashMap<>();
+        response.put("id", authenticatedUser.getUserId());
+        response.put("username", authenticatedUser.getUsername());
+        response.put("email", authenticatedUser.getEmail());
+
+        return ResponseEntity.ok(response);
+
     }
 
     // 로그아웃 (세션 삭제)

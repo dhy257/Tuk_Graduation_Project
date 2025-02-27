@@ -1,6 +1,8 @@
 package com.example.frontend
 
+import android.content.Context
 import android.util.Log
+import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -33,15 +35,23 @@ import java.time.format.DateTimeFormatter
 
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.frontend.api.RetrofitClient
 import com.example.frontend.extrafunc.BottomNavigationBar
 import com.example.frontend.extrafunc.CartIngredientRow
 import com.example.frontend.extrafunc.DatePickerModal
 import com.example.frontend.extrafunc.IngredientRow
 import com.example.frontend.extrafunc.TopPopupMessage
 import com.example.frontend.extrafunc.navigateSafely
+import com.example.frontend.model.DirectAddItem
+import com.example.frontend.model.DirectAddRequest
+import com.example.frontend.utils.SecurePreferences
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
 
 // 냉장고 재료 리스트 (전역 변수)
 var fridgeList = mutableStateListOf<Ingredient>()
@@ -61,21 +71,25 @@ fun IngredientScreen(navController: NavController
     // 유통기한 및 식품군 관련 상태
     var selectedDate by remember { mutableStateOf(LocalDate.now()) }
     var showDatePicker by remember { mutableStateOf(false) }
-    val foodCategories = listOf("가공식품", "간식", "신선식품", "어패류", "유제품", "육류", "음료", "조미식품","즉석식품")
+    val foodCategories = listOf("가공식품류", "간식류", "신선식품류", "어패류", "유제품류", "육류", "음료류", "조미식품류","즉석식품류")
     var expanded by remember { mutableStateOf(false) }
     var selectedCategory by remember { mutableStateOf(foodCategories.first()) }
 
-    // 팝업 상태 & 메시지
-    var showPopup by remember { mutableStateOf(false) }
-    var popupMessage by remember { mutableStateOf("") }
-    val coroutineScope = rememberCoroutineScope() //CoroutineScope 선언
+//    // 팝업 상태 & 메시지
+//    var showPopup by remember { mutableStateOf(false) }
+//    var popupMessage by remember { mutableStateOf("") }
+//    val coroutineScope = rememberCoroutineScope() //CoroutineScope 선언
+//
+//    // 팝업 메시지
+//    if (showPopup) {
+//        TopPopupMessage(message = "새로운 재료(${ingredientList.size})가 추가되었습니다") {
+//            showPopup = false
+//        }
+//    }
 
-    // 팝업 메시지
-    if (showPopup) {
-        TopPopupMessage(message = "새로운 재료(${ingredientList.size})가 추가되었습니다") {
-            showPopup = false
-        }
-    }
+    val context = LocalContext.current
+    val securePrefs = SecurePreferences.getInstance(context)
+    val userId = securePrefs.getLoginInfo().first ?: -1  // 로그인된 유저 ID 가져오기
 
     // 가장 외부 배경색 맞추기 박스
     Box(
@@ -546,21 +560,11 @@ fun IngredientScreen(navController: NavController
                                                     )
                                                 )
                                                 .clickable {
-                                                    if (ingredientList.isNotEmpty()) {
-                                                        fridgeList.addAll(ingredientList) // 담긴재료에서 냉장고 리스트로 이동
+                                                    if (userId != -1 && ingredientList.isNotEmpty()) { // 유저가 로그인 상태여야 추가 가능
 
-                                                        // 팝업 메시지 업데이트
-                                                        popupMessage = "새로운 재료(${ingredientList.size})개가 추가되었습니다"
-                                                        showPopup = true
-
-                                                        //비동기적으로 실행하여 2초 후에 `clear()` 실행
-                                                        coroutineScope.launch {
-                                                            delay(500) // 2초 대기 후 실행
-                                                            ingredientList.clear() // 담긴 재료 비우기
-                                                        }
-                                                        //navController.navigate(Routes.FridgeScreen)
-
-
+                                                        sendDirectAddRequest(context, userId, ingredientList) //백엔드로 API 요청
+                                                    } else {
+                                                        Log.e("IngredientScreen", "유저 정보 없음 또는 추가할 재료가 없음")
                                                     }
                                                 },
                                             contentAlignment = Alignment.Center
@@ -813,6 +817,42 @@ fun IngredientScreen(navController: NavController
         }
     }
 
+}
+
+fun sendDirectAddRequest(context: Context, userId: Int, ingredients: List<Ingredient>) {
+    if (ingredients.isEmpty()) return // 추가할 재료가 없으면 실행 안 함
+
+    val items = ingredients.map { ingredient ->
+        DirectAddItem(
+            productName = ingredient.name,
+            category = ingredient.category,
+            expirationDate = ingredient.expiryDate.format(DateTimeFormatter.ofPattern("yyyy-MM-dd"))
+        )
+    }
+
+    val request = DirectAddRequest(userId, items)
+
+    RetrofitClient.instance.directAddItems(request).enqueue(object : Callback<Void> {
+        override fun onResponse(call: Call<Void>, response: Response<Void>) {
+            if (response.isSuccessful) {
+                Toast.makeText(context, "재료 추가 성공!", Toast.LENGTH_SHORT).show()
+                Log.d("IngredientScreen", "재료 추가 성공")
+
+                // 추가 후 리스트 초기화
+                ingredientList.clear()
+            } else {
+                val errorMessage = "재료 추가 실패: ${response.code()}"
+                Toast.makeText(context, errorMessage, Toast.LENGTH_SHORT).show()
+                Log.e("IngredientScreen", errorMessage)
+            }
+        }
+
+        override fun onFailure(call: Call<Void>, t: Throwable) {
+            val errorMessage = "네트워크 오류: ${t.message}"
+            Toast.makeText(context, errorMessage, Toast.LENGTH_SHORT).show()
+            Log.e("IngredientScreen", errorMessage)
+        }
+    })
 }
 
 
