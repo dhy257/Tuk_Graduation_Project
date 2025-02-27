@@ -1,6 +1,6 @@
 package com.example.frontend
 
-import android.content.Context
+import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -23,41 +23,50 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.NavController
+import com.example.frontend.api.RetrofitClient
+import com.example.frontend.api.UpdateItemStatusRequest
 import com.example.frontend.extrafunc.BottomNavigationBar
-import com.example.frontend.extrafunc.navigateSafely
-import androidx.lifecycle.viewmodel.compose.viewModel
-import java.time.LocalDate
-import java.time.temporal.ChronoUnit
+import com.example.frontend.model.FridgeItem
+import com.example.frontend.utils.SecurePreferences
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
 
-val historyListState = mutableStateListOf<Ingredient>()  // 소비,낭비된 재료 리스트 추가
 
 @Composable
-fun FridgeScreen(
-    navController: NavController
-) {
+fun FridgeScreen(navController: NavController) {
+    val context = LocalContext.current
+    val securePrefs = SecurePreferences.getInstance(context)
+    val userId = securePrefs.getLoginInfo().first ?: -1  // 로그인된 유저 ID 가져오기
+    val fridgeItems = remember { mutableStateListOf<FridgeItem>() }  // 냉장고 아이템 리스트
+    val groupedIngredients = remember { mutableStateMapOf<String, MutableList<FridgeItem>>() } // 카테고리별 정렬 데이터
 
-    val groupedIngredients = fridgeList
-        .filter { it.state == IngredientState.FRESH } // 신선 상태만 필터링
-        .groupBy { it.category }
+    // 서버에서 냉장고 데이터 가져오기
+    LaunchedEffect(userId) {
+        if (userId != -1) {
+            RetrofitClient.instance.getFridgeItems(userId).enqueue(object : Callback<List<FridgeItem>> {
+                override fun onResponse(call: Call<List<FridgeItem>>, response: Response<List<FridgeItem>>) {
+                    if (response.isSuccessful) {
+                        response.body()?.let { items ->
+                            fridgeItems.clear()
+                            fridgeItems.addAll(items)
+                            groupedIngredients.clear()
 
+                            // 카테고리별로 분류
+                            items.groupBy { it.category }.forEach { (category, itemList) ->
+                                groupedIngredients[category] = itemList.toMutableList()
+                            }
+                        }
+                    } else {
+                        Log.e("FridgeScreen", "냉장고 아이템 불러오기 실패: ${response.code()}")
+                    }
+                }
 
-    // 유통기한이 지난 재료 자동 낭비 처리 (중복 방지 적용)
-    LaunchedEffect(fridgeList) {
-        fridgeList.forEach { ingredient ->
-            if (ingredient.getDday() < 0 && ingredient.state != IngredientState.WASTED) {
-                ingredient.waste()
-
-                // 기존 ID가 존재하는 경우 제거 후 추가
-                historyListState.removeIf { it.id == ingredient.id }
-                historyListState.add(ingredient)
-
-            }
+                override fun onFailure(call: Call<List<FridgeItem>>, t: Throwable) {
+                    Log.e("FridgeScreen", "네트워크 오류: ${t.message}")
+                }
+            })
         }
-    }
-
-    val context = LocalContext.current // ✅ `context`를 `LocalContext.current`로 가져옴
-    LaunchedEffect(Unit) {
-        checkAndScheduleAlarms(context, fridgeList)
     }
 
     // 가장 외부 배경색 맞추기 박스
@@ -77,7 +86,7 @@ fun FridgeScreen(
                         .calculateBottomPadding() // 하단바만큼 패딩
                 )
         ) {
-            // 배경 이미지 (꽉 채우기)
+            // 배경 이미지
             Image(
                 modifier = Modifier.fillMaxSize(),
                 painter = painterResource(R.drawable.main_screen),
@@ -87,22 +96,23 @@ fun FridgeScreen(
 
             // 탑바 추가
             DynamicTopBar(navController = navController, currentRoute = "FridgeScreen")
-            // 내용물을 세로로 정렬하기 위한 박스1
+
+            // 내용물 정렬을 위한 컬럼
             Column(
                 modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                //제목 위치
+                // 제목 텍스트
                 Text(
                     text = "냉장고",
                     fontSize = 30.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color(0xFF1A72D3),
-                    modifier = Modifier
-                        .fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth(),
                     textAlign = TextAlign.Center
                 )
+
                 // 자연스러움을 위한 박스
                 Box(
                     modifier = Modifier
@@ -110,7 +120,6 @@ fun FridgeScreen(
                         .padding(16.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    // 실제 내용물이 담기는 컬럼
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
@@ -121,10 +130,11 @@ fun FridgeScreen(
                                     .calculateBottomPadding()
                             ),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center // 세로 중앙
+                        verticalArrangement = Arrangement.Center
                     ) {
+                        // 소비/낭비 내역 보기 버튼
                         Button(
-                            onClick = { navController.navigate(Routes.HistoryListScreen) }, // 소비/낭비 내역 보기 화면으로 이동
+                            onClick = { navController.navigate(Routes.UsedFridgeScreen) },
                             modifier = Modifier
                                 .wrapContentWidth()
                                 .padding(bottom = 16.dp),
@@ -133,10 +143,11 @@ fun FridgeScreen(
                             Text(
                                 text = "소비/낭비 내역 보기",
                                 color = Color.White,
-                                fontSize = 18.sp,
-                                fontFamily = pretendard
+                                fontSize = 18.sp
                             )
                         }
+
+                        // 냉장고가 비어있을 경우
                         if (groupedIngredients.isEmpty()) {
                             Box(
                                 modifier = Modifier.fillMaxSize(),
@@ -145,24 +156,22 @@ fun FridgeScreen(
                                 Text(
                                     text = "냉장고가 비어 있습니다.",
                                     fontSize = 18.sp,
-                                    fontFamily = pretendard,
                                     fontWeight = FontWeight(500),
                                     color = Color.Gray,
                                     textAlign = TextAlign.Center
                                 )
                             }
                         } else {
+                            // 냉장고 재료 리스트 출력
                             LazyColumn(
                                 modifier = Modifier.fillMaxSize()
                             ) {
                                 groupedIngredients.forEach { (category, items) ->
                                     item {
                                         Column {
-
                                             Text(
                                                 text = "$category (${items.size})",
                                                 fontSize = 20.sp,
-                                                fontFamily = pretendard,
                                                 fontWeight = FontWeight(500),
                                                 color = Color(0xFF1A72D3),
                                                 modifier = Modifier.padding(8.dp)
@@ -175,33 +184,25 @@ fun FridgeScreen(
                                                     .padding(top = 8.dp)
                                                     .heightIn(max = 350.dp)
                                             ) {
-                                                items(items.sortedBy { it.expiryDate }) { ingredient ->
-                                                    FridgeItem(ingredient) {
-                                                        // UI 업데이트를 위해 상태 변경 후 리스트 갱신
-                                                        ingredient.consume()
-                                                        //fridgeListState.remove(ingredient)
-                                                        //fridgeListState.add(ingredient) // 변경된 상태 반영
-                                                        fridgeList.remove(ingredient)
-                                                        fridgeList.add(ingredient) // 변경된 상태 반영
-                                                        if (ingredient.state == IngredientState.CONSUMED || ingredient.state == IngredientState.WASTED) {
-                                                            historyListState.removeIf { it.id == ingredient.id }
-                                                            historyListState.add(ingredient)
+                                                items(items.sortedBy { it.expirationDate }) { ingredient ->
+                                                    ShowFridgeItem(
+                                                        item = ingredient,
+                                                        onStateChange = { updatedItem ->
+                                                            updateFridgeItemStatus(updatedItem, fridgeItems, groupedIngredients)
                                                         }
-
-                                                    }
+                                                    )
                                                 }
-
                                             }
                                         }
                                     }
                                 }
                             }
                         }
-
                     }
                 }
             }
-            // 하단 바 추가
+
+            // 하단 네비게이션 바 추가
             Column(
                 modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.Bottom
@@ -216,17 +217,65 @@ fun FridgeScreen(
     }
 }
 
-fun checkAndScheduleAlarms(context: Context, ingredients: List<Ingredient>) {
-    ingredients.forEach { ingredient ->
-        val dDay = ChronoUnit.DAYS.between(LocalDate.now(), ingredient.expiryDate).toInt()
-        val sharedPreferences = context.getSharedPreferences("AlarmSettings", Context.MODE_PRIVATE)
-        val daysBeforeAlarm = sharedPreferences.getInt("daysBeforeAlarm", 3)
+fun updateFridgeItemStatus(
+    item: FridgeItem,
+    fridgeItems: MutableList<FridgeItem>,
+    groupedIngredients: MutableMap<String, MutableList<FridgeItem>>
+) {
+    val newStatus = when (item.status) {
+        "보관중" -> "사용"
+        "사용" -> "버림"
+        "버림" -> "보관중"
+        else -> "보관중"
+    }
 
-        if (dDay == daysBeforeAlarm) {
-            scheduleExpiryAlarm(context, ingredient)
+    val updatedItem = item.copy(status = newStatus)
+    val index = fridgeItems.indexOfFirst { it.id == item.id }
+
+    if (index != -1) {
+        fridgeItems.removeAt(index) // 리스트에서 제거
+
+        if (newStatus == "보관중") {
+            fridgeItems.add(updatedItem) // 상태가 "보관중"이면 다시 추가
         }
     }
+
+    // `groupedIngredients`에서도 업데이트
+    val updatedMap = groupedIngredients.toMutableMap()
+    val currentCategory = item.category
+
+    updatedMap[currentCategory]?.let { items ->
+        val itemIndex = items.indexOfFirst { it.id == item.id }
+        if (itemIndex != -1) {
+            items.removeAt(itemIndex) // 기존 아이템 제거
+        }
+
+        if (newStatus == "보관중") {
+            items.add(updatedItem) // 보관중이면 다시 추가
+        }
+
+        // 🚀 **새로운 객체로 변경하여 UI 업데이트 트리거**
+        updatedMap[currentCategory] = items.toList().toMutableList()
+    }
+
+    groupedIngredients.clear()
+    groupedIngredients.putAll(updatedMap) // 🚀 Compose가 UI 변경을 감지하게 만듦
+
+    // 서버 업데이트 요청
+    val request = UpdateItemStatusRequest(item.id, newStatus)
+    RetrofitClient.instance.updateItemStatus(request).enqueue(object : Callback<FridgeItem> {
+        override fun onResponse(call: Call<FridgeItem>, response: Response<FridgeItem>) {
+            if (!response.isSuccessful) {
+                Log.e("FridgeScreen", "상태 변경 실패: ${response.code()} - ${response.errorBody()?.string()}")
+            }
+        }
+
+        override fun onFailure(call: Call<FridgeItem>, t: Throwable) {
+            Log.e("FridgeScreen", "네트워크 오류: ${t.message}")
+        }
+    })
 }
+
 
 @Preview(showBackground = true)
 @Composable

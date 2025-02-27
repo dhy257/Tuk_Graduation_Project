@@ -3,6 +3,7 @@ package com.graduationwork.back_end.auth.controller;
 import com.graduationwork.back_end.user.User;
 import com.graduationwork.back_end.user.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -10,6 +11,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
+
+import java.util.HashMap;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/user")
@@ -25,11 +29,31 @@ public class AuthController {
         return ResponseEntity.ok("회원가입 성공");
     }
 
-    // 로그인
+//    // 로그인
+//    @PostMapping("/login")
+//    public ResponseEntity<String> login(@RequestBody User user) {
+//        userService.authenticate(user.getEmail(), user.getPassword());
+//        return ResponseEntity.ok("로그인 성공");
+//    }
+
     @PostMapping("/login")
-    public ResponseEntity<String> login(@RequestBody User user) {
-        userService.authenticate(user.getEmail(), user.getPassword());
-        return ResponseEntity.ok("로그인 성공");
+    public ResponseEntity<Map<String, Object>> login(@RequestBody User user) {
+        User authenticatedUser = userService.authenticate(user.getEmail(), user.getPassword());
+
+        if (authenticatedUser == null) {
+            // 로그인 실패 시 JSON 응답 보장
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("error", "❌ 이메일 또는 비밀번호가 잘못되었습니다.");
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(errorResponse);
+        }
+
+        // 로그인 성공 시 JSON 응답 반환
+        Map<String, Object> response = new HashMap<>();
+        response.put("id", authenticatedUser.getUserId());
+        response.put("username", authenticatedUser.getUsername());
+        response.put("email", authenticatedUser.getEmail());
+
+        return ResponseEntity.ok(response);
     }
 
     // 로그아웃

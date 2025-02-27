@@ -37,6 +37,8 @@ import com.example.frontend.model.LoginRequest
 import com.example.frontend.extrafunc.CustomTextField
 import com.example.frontend.utils.SecurePreferences
 import okhttp3.ResponseBody
+import org.json.JSONException
+import org.json.JSONObject
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
@@ -53,38 +55,47 @@ fun LoginScreen(
     var showDialog by remember { mutableStateOf(false) } // 로그인 성공 팝업
     var showErrorDialog by remember { mutableStateOf(false) } // 로그인 실패 팝업
 
-    //앱 실행 시 자동 로그인 체크
-    LaunchedEffect(Unit) {
-        if (securePrefs.isLoggedIn()) {
-            navController.navigate("MainScreen") { popUpTo("LoginScreen") { inclusive = true } }
-        }
-    }
 
-
-    //로그인 요청 함수
     val loginUser = {
-        RetrofitClient.instance.loginUser(LoginRequest(email, password)).enqueue(object : Callback<ResponseBody> {
-            override fun onResponse(call: Call<ResponseBody>, response: Response<ResponseBody>) {
-                if (response.isSuccessful) {
-                    Log.d("Login", "로그인 성공: ${response.body()?.string()}")
+        RetrofitClient.instance.loginUser(LoginRequest(email, password))
+            .enqueue(object : Callback<ResponseBody> {
+                override fun onResponse(call: Call<ResponseBody>, response: Response<ResponseBody>) {
+                    if (response.isSuccessful) {
+                        val responseBody = response.body()?.string()
+                        Log.d("Login", "로그인 성공: $responseBody")
 
-                    // 로그인 정보 저장
-                    securePrefs.saveLoginInfo(email, password)
+                        try {
+                            val jsonObject = JSONObject(responseBody)
+                            val userId = jsonObject.getInt("id")
+                            val username = jsonObject.getString("username")
+                            val email = jsonObject.getString("email")
 
-                    // 로그인 성공 후 메인 화면 이동
-                    showDialog = true
-                } else {
-                    Log.e("Login", "로그인 실패: HTTP ${response.code()}")
+                            Log.d("Login", "유저 ID: $userId, 유저이름: $username, 이메일: $email")
+
+                            // 로그인 정보 저장 (ID, 유저이름, 이메일)
+                            securePrefs.saveLoginInfo(userId, username, email)
+
+                            // 로그인 성공 후 메인 화면 이동
+                            showDialog = true
+                        } catch (e: JSONException) {
+                            Log.e("Login", "JSON 파싱 오류: ${e.message}")
+                            showErrorDialog = true
+                        }
+                    } else {
+                        val errorBody = response.errorBody()?.string()
+                        Log.e("Login", "로그인 실패: HTTP ${response.code()}, 메시지: $errorBody")
+                        showErrorDialog = true
+                    }
+                }
+
+                override fun onFailure(call: Call<ResponseBody>, t: Throwable) {
+                    Log.e("Login", "네트워크 오류: ${t.message}")
                     showErrorDialog = true
                 }
-            }
-
-            override fun onFailure(call: Call<ResponseBody>, t: Throwable) {
-                Log.e("Login", "네트워크 오류: ${t.message}")
-                showErrorDialog = true
-            }
-        })
+            })
     }
+
+
     // 가장 외부 배경색 맞추기 박스
     Box(
         modifier = Modifier
