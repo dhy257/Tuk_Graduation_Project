@@ -1,4 +1,4 @@
-package com.example.frontend
+package com.example.frontend.screen
 
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -30,7 +30,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import com.example.frontend.DynamicTopBar
+import com.example.frontend.R
+import com.example.frontend.addExpiryToCalendar
+import com.example.frontend.checkCalendarPermission
 import com.example.frontend.extrafunc.BottomNavigationBar
+import com.example.frontend.getCalendarEvents
+import com.example.frontend.pretendard
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter

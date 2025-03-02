@@ -1,4 +1,4 @@
-////package com.example.frontend
+package com.example.frontend.screen////package com.example.frontend
 ////
 ////import androidx.compose.foundation.Image
 ////import androidx.compose.foundation.background

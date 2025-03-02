@@ -1,4 +1,4 @@
-package com.example.frontend
+package com.example.frontend.screen
 
 import android.content.Context
 import android.util.Log
@@ -36,19 +36,18 @@ import java.time.format.DateTimeFormatter
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.frontend.DynamicTopBar
+import com.example.frontend.R
+import com.example.frontend.Routes
 import com.example.frontend.api.RetrofitClient
 import com.example.frontend.extrafunc.BottomNavigationBar
-import com.example.frontend.extrafunc.CartIngredientRow
+import com.example.frontend.extrafunc.ingredientfunc.CartIngredientRow
 import com.example.frontend.extrafunc.DatePickerModal
-import com.example.frontend.extrafunc.IngredientRow
-import com.example.frontend.extrafunc.TopPopupMessage
-import com.example.frontend.extrafunc.navigateSafely
+import com.example.frontend.extrafunc.ingredientfunc.IngredientRow
 import com.example.frontend.model.DirectAddItem
 import com.example.frontend.model.DirectAddRequest
+import com.example.frontend.pretendard
 import com.example.frontend.utils.SecurePreferences
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response

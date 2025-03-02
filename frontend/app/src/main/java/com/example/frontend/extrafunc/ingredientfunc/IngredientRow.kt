@@ -1,4 +1,4 @@
-package com.example.frontend.extrafunc
+package com.example.frontend.extrafunc.ingredientfunc
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -19,7 +19,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.frontend.Ingredient
+import com.example.frontend.screen.Ingredient
 import com.example.frontend.pretendard
 
 // 재료 항목 UI 및 삭제 기능

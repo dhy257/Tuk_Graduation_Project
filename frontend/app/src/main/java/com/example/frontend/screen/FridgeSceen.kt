@@ -1,4 +1,4 @@
-package com.example.frontend
+package com.example.frontend.screen
 
 import android.util.Log
 import androidx.compose.foundation.Image
@@ -23,6 +23,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.NavController
+import com.example.frontend.DynamicTopBar
+import com.example.frontend.R
+import com.example.frontend.Routes
+import com.example.frontend.ShowFridgeItem
 import com.example.frontend.api.RetrofitClient
 import com.example.frontend.api.UpdateItemStatusRequest
 import com.example.frontend.extrafunc.BottomNavigationBar

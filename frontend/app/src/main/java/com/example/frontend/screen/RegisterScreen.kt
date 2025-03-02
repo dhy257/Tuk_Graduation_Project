@@ -1,4 +1,4 @@
-package com.example.frontend
+package com.example.frontend.screen
 
 import android.util.Log
 import androidx.compose.foundation.Image
@@ -42,7 +42,10 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
+import com.example.frontend.R
+import com.example.frontend.Routes
 import com.example.frontend.extrafunc.CustomTextField
+import com.example.frontend.pretendard
 
 @Composable
 fun RegisterScreen(

@@ -1,4 +1,4 @@
-package com.example.frontend
+package com.example.frontend.screen
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -22,6 +22,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import com.example.frontend.AnalysisDetailDialog
+import com.example.frontend.DynamicTopBar
+import com.example.frontend.R
+import com.example.frontend.calculateCategoryScores
 import com.example.frontend.extrafunc.BottomNavigationBar
 
 @Composable

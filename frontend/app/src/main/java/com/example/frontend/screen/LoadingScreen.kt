@@ -1,4 +1,4 @@
-package com.example.frontend
+package com.example.frontend.screen
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -11,6 +11,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.navigation.NavController
+import com.example.frontend.R
+import com.example.frontend.Routes
 import com.example.frontend.utils.SecurePreferences
 import kotlinx.coroutines.delay
 

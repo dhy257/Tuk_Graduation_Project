@@ -1,14 +1,11 @@
-package com.example.frontend
+package com.example.frontend.screen
 
-import android.annotation.SuppressLint
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
-import android.util.Log
-import android.widget.Button
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -30,12 +27,17 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import com.example.frontend.AlarmReceiver
+import com.example.frontend.DynamicTopBar
+import com.example.frontend.PriorityAlarmReceiver
+import com.example.frontend.R
+import com.example.frontend.Routes
 import com.example.frontend.extrafunc.BottomNavigationBar
 import com.example.frontend.extrafunc.navigateSafely
+import com.example.frontend.pretendard
 import com.example.frontend.utils.SecurePreferences
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit

@@ -1,4 +1,4 @@
-package com.example.frontend.extrafunc
+package com.example.frontend.extrafunc.ingredientfunc
 
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth

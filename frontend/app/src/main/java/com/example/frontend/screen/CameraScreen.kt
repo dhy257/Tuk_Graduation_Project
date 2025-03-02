@@ -1,4 +1,4 @@
-package com.example.frontend
+package com.example.frontend.screen
 
 import android.Manifest
 import android.content.ContentValues
@@ -15,16 +15,13 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -34,30 +31,30 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import com.example.frontend.DynamicTopBar
+import com.example.frontend.R
+import com.example.frontend.Routes
+import com.example.frontend.extrafunc.camerafunc.uploadImageToServer
+import com.example.frontend.pretendard
+import com.example.frontend.utils.SecurePreferences
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import java.io.File
-import java.util.concurrent.ExecutorService
-import java.util.concurrent.Executors
-
 @Composable
 fun CameraScreen(navController: NavController) {
     val context = LocalContext.current
     val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     val coroutineScope = rememberCoroutineScope()
     var imageCapture by remember { mutableStateOf<ImageCapture?>(null) }
-    var hasCameraPermission by remember { mutableStateOf(false) }
 
+    var hasCameraPermission by remember { mutableStateOf(false) }
     val permissionLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
             hasCameraPermission = isGranted
         }
-
     // 앱 실행 시 권한 요청
     LaunchedEffect(Unit) {
         permissionLauncher.launch(Manifest.permission.CAMERA)
     }
-
     if (!hasCameraPermission) {
         //권한이 없으면 메시지 표시
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -65,8 +62,27 @@ fun CameraScreen(navController: NavController) {
         }
         return
     }
-
     val cameraProviderFuture = remember { ProcessCameraProvider.getInstance(context) }
+
+
+    val securePrefs = SecurePreferences.getInstance(context)
+    val userId = securePrefs.getLoginInfo().first ?: -1  // 로그인된 유저 ID 가져오기
+    // 갤러리에서 이미지 선택하는 런처
+    val galleryLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        uri?.let {
+            if (userId == -1) {
+                Log.e("CameraScreen", "❌ 유저 ID가 없습니다.")
+                return@let
+            }
+
+            uploadImageToServer(context, it, userId.toString()) { responseJson ->
+                navController.currentBackStackEntry?.savedStateHandle?.set("receiptData", responseJson)
+                navController.navigate("ReciptScreen")
+            }
+        }
+    }
 
     Box(modifier = Modifier.fillMaxSize()) {
         AndroidView(factory = { ctx ->
@@ -128,11 +144,7 @@ fun CameraScreen(navController: NavController) {
                     )
                     .clickable {
                         // 갤러리에서 이미지 불러오기
-                        val intent = android.content.Intent(
-                            android.content.Intent.ACTION_PICK,
-                            MediaStore.Images.Media.EXTERNAL_CONTENT_URI
-                        )
-                        context.startActivity(intent)
+                        galleryLauncher.launch("image/*")
                     },
                 contentAlignment = Alignment.Center
             ) {
@@ -152,64 +164,23 @@ fun CameraScreen(navController: NavController) {
                 modifier = Modifier
                     .size(80.dp)
                     .clickable {
+
+                        if (userId == -1) {
+                            Log.e("CameraScreen", "❌ 유저 ID가 없습니다.")
+                            return@clickable
+                        }
+
                         coroutineScope.launch(Dispatchers.IO) {
                             val capture = imageCapture
-                            if (capture != null) {
-                                val contentValues = ContentValues().apply {
-                                    put(
-                                        MediaStore.Images.Media.DISPLAY_NAME,
-                                        "IMG_${System.currentTimeMillis()}.jpg"
-                                    )
-                                    //이미지 저장 형식
-                                    put(MediaStore.Images.Media.MIME_TYPE, "image/jpg")
-                                    //이미지 저장 폴더 이름
-                                    put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/CameraApp")
-                                }
-
-                                val resolver = context.contentResolver
-                                val imageUri = resolver.insert(
-                                    MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
-                                    contentValues
-                                )
-
-                                if (imageUri != null) {
-                                    val outputStream = resolver.openOutputStream(imageUri)
-                                    if (outputStream != null) {
-                                        val outputOptions =
-                                            ImageCapture.OutputFileOptions.Builder(outputStream)
-                                                .build()
-
-                                        capture.takePicture(
-                                            outputOptions,
-                                            ContextCompat.getMainExecutor(context),
-                                            object : ImageCapture.OnImageSavedCallback {
-                                                override fun onImageSaved(outputFileResults: ImageCapture.OutputFileResults) {
-                                                    navController.previousBackStackEntry?.savedStateHandle?.set(
-                                                        "capturedImageUri",
-                                                        imageUri
-                                                    )
-                                                    //navController.popBackStack()
-                                                    Log.d("CameraScreen", "사진 저장 완료: $imageUri")
-                                                }
-
-                                                override fun onError(exception: ImageCaptureException) {
-                                                    Log.e(
-                                                        "CameraScreen",
-                                                        "사진 촬영 실패: ${exception.message}",
-                                                        exception
-                                                    )
-                                                }
-                                            }
-                                        )
-                                    } else {
-                                        Log.e("CameraScreen", "MediaStore에 사진을 저장할 수 없습니다.")
-                                    }
-                                } else {
-                                    Log.e("CameraScreen", "imageCapture가 null입니다.")
+                            val imageUri = takePicture(context, capture)
+                            imageUri?.let {
+                                uploadImageToServer(context, it, userId.toString()) { responseJson ->
+                                    navController.previousBackStackEntry?.savedStateHandle?.set("receiptData", responseJson)
+                                    navController.navigate("ReciptScreen")
                                 }
                             }
-
                         }
+
                     }
             )
 
@@ -244,6 +215,37 @@ fun CameraScreen(navController: NavController) {
         }
     }
 }
+
+
+//카메라로 촬영한 사진을 저장하는 함수
+fun takePicture(context: Context, imageCapture: ImageCapture?): Uri? {
+    val contentValues = ContentValues().apply {
+        put(MediaStore.Images.Media.DISPLAY_NAME, "IMG_${System.currentTimeMillis()}.jpg")
+        put(MediaStore.Images.Media.MIME_TYPE, "image/jpg")
+    }
+
+    val resolver = context.contentResolver
+    val imageUri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, contentValues)
+
+    imageUri?.let {
+        val outputOptions = ImageCapture.OutputFileOptions.Builder(resolver, it, contentValues).build()
+        imageCapture?.takePicture(
+            outputOptions,
+            ContextCompat.getMainExecutor(context),
+            object : ImageCapture.OnImageSavedCallback {
+                override fun onImageSaved(outputFileResults: ImageCapture.OutputFileResults) {
+                    Log.d("CameraScreen", "사진 저장 완료: $imageUri")
+                }
+
+                override fun onError(exception: ImageCaptureException) {
+                    Log.e("CameraScreen", "사진 촬영 실패: ${exception.message}", exception)
+                }
+            }
+        )
+    }
+    return imageUri
+}
+
 
 @Preview(showBackground = true)
 @Composable

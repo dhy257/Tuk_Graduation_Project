@@ -1,4 +1,4 @@
-package com.example.frontend
+package com.example.frontend.screen
 
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit

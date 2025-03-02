@@ -1,4 +1,4 @@
-package com.example.frontend
+package com.example.frontend.screen
 
 import android.util.Log
 import androidx.compose.foundation.Image
@@ -32,9 +32,12 @@ import androidx.navigation.compose.rememberNavController
 import com.example.frontend.extrafunc.CustomAlertDialog
 import androidx.compose.foundation.layout.*
 import androidx.compose.ui.platform.LocalContext
+import com.example.frontend.R
+import com.example.frontend.Routes
 import com.example.frontend.api.RetrofitClient
 import com.example.frontend.model.LoginRequest
 import com.example.frontend.extrafunc.CustomTextField
+import com.example.frontend.pretendard
 import com.example.frontend.utils.SecurePreferences
 import okhttp3.ResponseBody
 import org.json.JSONException
