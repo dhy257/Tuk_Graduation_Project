@@ -26,7 +26,17 @@ public class SecurityConfig {
 
                         ).permitAll()
                         .anyRequest().authenticated() // 나머지는 인증 필요
+                )
+                .sessionManagement(session -> session
+                        .maximumSessions(1) // 하나의 세션만 사용
+                        .maxSessionsPreventsLogin(false) // 기존 세션이 있으면 새 로그인 허용
+                )
+                .logout(logout -> logout
+                        .invalidateHttpSession(true) // 세션 무효화
+                        .deleteCookies("JSESSIONID") // 쿠키 삭제
+
                 );
+
         return http.build();
     }
 }
