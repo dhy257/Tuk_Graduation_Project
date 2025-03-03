@@ -70,7 +70,7 @@ fun IngredientScreen(navController: NavController
     // 유통기한 및 식품군 관련 상태
     var selectedDate by remember { mutableStateOf(LocalDate.now()) }
     var showDatePicker by remember { mutableStateOf(false) }
-    val foodCategories = listOf("가공식품류", "간식류", "신선식품류", "어패류", "유제품류", "육류", "음료류", "조미식품류","즉석식품류")
+    val foodCategories = listOf("가공식품", "간식", "신선식품", "어패류", "유제품", "육류", "음료", "조미식품", "즉석식품")
     var expanded by remember { mutableStateOf(false) }
     var selectedCategory by remember { mutableStateOf(foodCategories.first()) }
 
