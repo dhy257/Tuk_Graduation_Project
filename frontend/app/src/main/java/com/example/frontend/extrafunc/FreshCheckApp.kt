@@ -1,23 +1,22 @@
 package com.example.frontend.extrafunc
 
 import androidx.compose.runtime.Composable
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.example.frontend.AnalysisScreen
-import com.example.frontend.CalendarScreen
-import com.example.frontend.CameraScreen
-import com.example.frontend.FridgeScreen
-import com.example.frontend.IngredientScreen
-import com.example.frontend.LoadingScreen
-import com.example.frontend.LoginScreen
-import com.example.frontend.MainScreen
-import com.example.frontend.ReciptScreen
-import com.example.frontend.RegisterScreen
-import com.example.frontend.UserRecommendScreen
+import com.example.frontend.screen.AnalysisScreen
+import com.example.frontend.screen.CalendarScreen
+import com.example.frontend.screen.CameraScreen
+import com.example.frontend.screen.FridgeScreen
+import com.example.frontend.screen.IngredientScreen
+import com.example.frontend.screen.LoadingScreen
+import com.example.frontend.screen.LoginScreen
+import com.example.frontend.screen.MainScreen
+import com.example.frontend.screen.ReciptScreen
+import com.example.frontend.screen.RegisterScreen
+import com.example.frontend.screen.UserRecommendScreen
 import com.example.frontend.Routes
-import com.example.frontend.SettingScreen
+import com.example.frontend.screen.SettingScreen
 //import com.example.frontend.UsedFridgeScreen
 
 //import com.example.frontend.historyListState

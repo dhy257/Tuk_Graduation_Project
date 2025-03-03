@@ -26,7 +26,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.zIndex
-import com.example.frontend.ingredientList
+import com.example.frontend.screen.ingredientList
 
 @Composable
 fun TopPopupMessage(message: String, onDismiss: () -> Unit) {

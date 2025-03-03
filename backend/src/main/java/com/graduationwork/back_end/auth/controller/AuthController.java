@@ -47,8 +47,8 @@ public class AuthController {
 //    }
 
     @PostMapping("/login")
-    public ResponseEntity<Map<String, Object>> login(@RequestBody User user) {
-        User authenticatedUser = userService.authenticate(user.getEmail(), user.getPassword());
+    public ResponseEntity<Map<String, Object>> login(@RequestBody User user, HttpServletRequest request) {
+        User authenticatedUser = userService.authenticate(user.getEmail(), user.getPassword(), request);
 
         if (authenticatedUser == null) {
             // 로그인 실패 시 JSON 응답 보장
