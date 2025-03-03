@@ -6,7 +6,7 @@ import androidx.compose.runtime.Composable
 fun getImageForCategory(category: String): Int {
     return when (category) {
         "즉석식품" -> R.drawable.instant
-        "음료류" -> R.drawable.drink
+        "음료" -> R.drawable.drink
         "가공식품" -> R.drawable.processed_food
         "조미식품" -> R.drawable.season_food
         "유제품" -> R.drawable.milk

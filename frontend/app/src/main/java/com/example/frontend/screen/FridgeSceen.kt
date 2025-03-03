@@ -237,33 +237,36 @@ fun updateFridgeItemStatus(
     val index = fridgeItems.indexOfFirst { it.id == item.id }
 
     if (index != -1) {
-        fridgeItems.removeAt(index) // 리스트에서 제거
+        fridgeItems.removeAt(index)
 
         if (newStatus == "보관중") {
-            fridgeItems.add(updatedItem) // 상태가 "보관중"이면 다시 추가
+            fridgeItems.add(updatedItem)
         }
     }
 
-    // `groupedIngredients`에서도 업데이트
     val updatedMap = groupedIngredients.toMutableMap()
     val currentCategory = item.category
 
     updatedMap[currentCategory]?.let { items ->
         val itemIndex = items.indexOfFirst { it.id == item.id }
         if (itemIndex != -1) {
-            items.removeAt(itemIndex) // 기존 아이템 제거
+            items.removeAt(itemIndex)
         }
 
         if (newStatus == "보관중") {
-            items.add(updatedItem) // 보관중이면 다시 추가
+            items.add(updatedItem)
         }
 
-        // 🚀 **새로운 객체로 변경하여 UI 업데이트 트리거**
-        updatedMap[currentCategory] = items.toList().toMutableList()
+        // 💣 여기서 0개면 아예 삭제
+        if (items.isEmpty()) {
+            updatedMap.remove(currentCategory)
+        } else {
+            updatedMap[currentCategory] = items.toList().toMutableList()
+        }
     }
 
     groupedIngredients.clear()
-    groupedIngredients.putAll(updatedMap) // 🚀 Compose가 UI 변경을 감지하게 만듦
+    groupedIngredients.putAll(updatedMap)
 
     // 서버 업데이트 요청
     val request = UpdateItemStatusRequest(item.id, newStatus)
@@ -279,7 +282,6 @@ fun updateFridgeItemStatus(
         }
     })
 }
-
 
 @Preview(showBackground = true)
 @Composable
