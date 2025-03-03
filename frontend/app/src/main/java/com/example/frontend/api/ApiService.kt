@@ -1,0 +1,41 @@
+package com.example.frontend.api
+
+import com.example.frontend.model.DirectAddRequest
+import com.example.frontend.model.FridgeItem
+import com.example.frontend.model.LoginRequest
+import com.example.frontend.model.LoginResponse
+import com.example.frontend.model.RegisterRequest
+import com.example.frontend.model.RegisterResponse
+import okhttp3.ResponseBody
+import retrofit2.Call
+import retrofit2.http.Body
+import retrofit2.http.GET
+import retrofit2.http.POST
+import retrofit2.http.PUT
+import retrofit2.http.Query
+
+// 아이템 상태 변경 요청 데이터 클래스
+data class UpdateItemStatusRequest(
+    val itemId: Int,
+    val status: String
+)
+
+interface ApiService {
+    @POST("api/user/register")
+    fun registerUser(@Body request: RegisterRequest): Call<ResponseBody>
+    //fun registerUser(@Body request: RegisterRequest): Call<RegisterResponse>
+
+    @POST("api/user/login")
+    fun loginUser(@Body request: LoginRequest): Call<ResponseBody>
+    //fun loginUser(@Body request: LoginRequest): Call<LoginResponse>
+
+    @GET("item/storage")
+    fun getFridgeItems(@Query("userId") userId: Int): Call<List<FridgeItem>>
+
+    @PUT("/item/status")
+    fun updateItemStatus(@Body request: UpdateItemStatusRequest): Call<FridgeItem>
+
+    @POST("/item/direct-add")
+    fun directAddItems(@Body request: DirectAddRequest): Call<Void>
+
+}

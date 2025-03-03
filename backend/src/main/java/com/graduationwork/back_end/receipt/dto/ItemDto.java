@@ -27,9 +27,13 @@ public class ItemDto {
         this.category = item.getCategory();
         this.expirationDate = item.getExpirationDate() != null ? item.getExpirationDate().toString() : null;
         this.status = item.getStatus().toString();
+
     }
 
     // ✅ Getter 추가 (JSON 직렬화를 위해 필요할 수 있음)
+
+    public Long getId() {return id;}
+
     public String getName() {
         return name;
     }
