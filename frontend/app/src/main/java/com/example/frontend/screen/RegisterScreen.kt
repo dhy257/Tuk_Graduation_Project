@@ -46,6 +46,8 @@ import com.example.frontend.R
 import com.example.frontend.Routes
 import com.example.frontend.extrafunc.CustomTextField
 import com.example.frontend.pretendard
+import org.json.JSONException
+import org.json.JSONObject
 
 @Composable
 fun RegisterScreen(
@@ -59,6 +61,30 @@ fun RegisterScreen(
     var showErrorDialog by remember { mutableStateOf(false) } // 중복 이메일 팝업
     var serverErrorDialog by remember { mutableStateOf(false) } // 서버 오류 팝업
 
+//    val registerUser = {
+//        val request = RegisterRequest(name, email, password)
+//
+//        RetrofitClient.instance.registerUser(request).enqueue(object : Callback<ResponseBody> {
+//            override fun onResponse(call: Call<ResponseBody>, response: Response<ResponseBody>) {
+//                if (response.isSuccessful) {
+//                    val responseBody = response.body()?.string()
+//                    Log.d("Register", "회원가입 성공: $responseBody")
+//                    showDialog = true
+//                } else if (response.code() == 400) { // 중복 이메일
+//                    Log.d("Register", "회원가입 실패: 이메일 중복")
+//                    showErrorDialog = true
+//                } else {
+//                    Log.e("Register", "서버 오류 발생: HTTP ${response.code()}")
+//                    serverErrorDialog = true
+//                }
+//            }
+//
+//            override fun onFailure(call: Call<ResponseBody>, t: Throwable) {
+//                Log.e("Register", "네트워크 오류: ${t.message}")
+//                serverErrorDialog = true
+//            }
+//        })
+//    }
     val registerUser = {
         val request = RegisterRequest(name, email, password)
 
@@ -67,12 +93,28 @@ fun RegisterScreen(
                 if (response.isSuccessful) {
                     val responseBody = response.body()?.string()
                     Log.d("Register", "회원가입 성공: $responseBody")
-                    showDialog = true
-                } else if (response.code() == 403) { // 중복 이메일
-                    Log.d("Register", "회원가입 실패: 이메일 중복")
+
+                    try {
+                        val jsonObject = JSONObject(responseBody)
+                        val userId = jsonObject.getInt("id")
+                        val username = jsonObject.getString("username")
+                        val email = jsonObject.getString("email")
+
+                        Log.d("Register", "유저 ID: $userId, 유저이름: $username, 이메일: $email")
+
+                        // 성공 다이얼로그 표시
+                        showDialog = true
+                    } catch (e: JSONException) {
+                        Log.e("Register", "JSON 파싱 오류: ${e.message}")
+                        showErrorDialog = true
+                    }
+                } else if (response.code() == 400) { // 중복 이메일
+                    val errorBody = response.errorBody()?.string()
+                    Log.d("Register", "회원가입 실패: 이메일 중복. 메시지: $errorBody")
                     showErrorDialog = true
                 } else {
-                    Log.e("Register", "서버 오류 발생: HTTP ${response.code()}")
+                    val errorBody = response.errorBody()?.string()
+                    Log.e("Register", "서버 오류 발생: HTTP ${response.code()}, 메시지: $errorBody")
                     serverErrorDialog = true
                 }
             }
