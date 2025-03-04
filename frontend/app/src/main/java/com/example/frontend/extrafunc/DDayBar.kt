@@ -33,6 +33,28 @@ fun DDayBar() {
     // 서버에서 받은 데이터를 저장할 리스트
     var fridgeItems by remember { mutableStateOf<List<FridgeItem>>(emptyList()) }
 
+//    //서버에서 데이터 가져오기 (뷰모델 없이 직접 API 호출)
+//    LaunchedEffect(userId) {
+//        if (userId != -1) {
+//            RetrofitClient.instance.getFridgeItems(userId).enqueue(object : Callback<List<FridgeItem>> {
+//                override fun onResponse(call: Call<List<FridgeItem>>, response: Response<List<FridgeItem>>) {
+//                    if (response.isSuccessful) {
+//                        response.body()?.let { items ->
+//                            fridgeItems = items.filter { it.status == "보관중" } // "보관중" 상태만 필터링
+//                            Log.d("DDayBar", "서버에서 받은 냉장고 아이템 개수: ${items.size}")
+//                        }
+//                    } else {
+//                        Log.e("DDayBar", "냉장고 아이템 불러오기 실패: ${response.code()}")
+//                    }
+//                }
+//
+//                override fun onFailure(call: Call<List<FridgeItem>>, t: Throwable) {
+//                    Log.e("DDayBar", "네트워크 오류: ${t.message}")
+//                }
+//            })
+//        }
+//    }
+    //임시 Dday -1 안보이게//
     //서버에서 데이터 가져오기 (뷰모델 없이 직접 API 호출)
     LaunchedEffect(userId) {
         if (userId != -1) {
@@ -40,8 +62,16 @@ fun DDayBar() {
                 override fun onResponse(call: Call<List<FridgeItem>>, response: Response<List<FridgeItem>>) {
                     if (response.isSuccessful) {
                         response.body()?.let { items ->
-                            fridgeItems = items.filter { it.status == "보관중" } // "보관중" 상태만 필터링
-                            Log.d("DDayBar", "서버에서 받은 냉장고 아이템 개수: ${items.size}")
+                            val today = LocalDate.now()
+
+                            fridgeItems = items
+                                .filter { it.status == "보관중" } // "보관중" 상태만 필터링
+                                .filter {
+                                    val dDay = ChronoUnit.DAYS.between(today, LocalDate.parse(it.expirationDate))
+                                    dDay.toInt() != -1  // D-Day가 -1이면 제거
+                                }
+
+                            Log.d("DDayBar", "서버에서 받은 냉장고 아이템 개수: ${items.size}, 필터링 후: ${fridgeItems.size}")
                         }
                     } else {
                         Log.e("DDayBar", "냉장고 아이템 불러오기 실패: ${response.code()}")
