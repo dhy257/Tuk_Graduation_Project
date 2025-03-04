@@ -96,7 +96,7 @@ public class ItemController {
             // ✅ ItemService를 사용하여 상태 변경 및 used/wasted 테이블 업데이트
             Item updatedItem = itemService.updateItemStatus(request.getItemId(), ItemStatus.valueOf(request.getStatus()), request.getUserId());
             return ResponseEntity.ok(new ItemDto(updatedItem));
-            } catch (RuntimeException e) {
+        } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
 
         }
@@ -120,6 +120,7 @@ public class ItemController {
         List<Item> savedItems = new ArrayList<>();
         for (ItemRequestDto dto : request.getItems()) {
             Item item = new Item();
+            item.setUser(user);  // ✅ 반드시 user 설정
             item.setReceipt(savedReceipt);
             item.setName(dto.getProductName());
             item.setCategory(dto.getCategory());

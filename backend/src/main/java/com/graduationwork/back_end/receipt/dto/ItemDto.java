@@ -5,6 +5,7 @@ import com.graduationwork.back_end.receipt.model.ItemStatus; // 🔥 ItemStatus�
 
 
 public class ItemDto {
+    private Long id;
     private Long userId;
     private String name;
     private String category;
@@ -22,6 +23,7 @@ public class ItemDto {
 
     // 🔥 새로 추가할 생성자 (Item 객체를 직접 받을 수 있도록)
     public ItemDto(Item item) {
+        this.id = item.getId(); // ← 여기 추가!
         this.userId = item.getUserId();
         this.name = item.getName();
         this.category = item.getCategory();
@@ -32,7 +34,9 @@ public class ItemDto {
 
     // ✅ Getter 추가 (JSON 직렬화를 위해 필요할 수 있음)
 
-    public Long getId() {return id;}
+    public Long getId() {
+        return id;
+    }
 
     public String getName() {
         return name;
