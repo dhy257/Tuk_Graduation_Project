@@ -41,6 +41,7 @@ import com.example.frontend.model.FridgeItem
 import com.example.frontend.model.ReceiptItem
 import com.example.frontend.model.SaveReceiptItem
 import com.example.frontend.model.SaveReceiptRequest
+import com.example.frontend.utils.SecurePreferences
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import retrofit2.Call
@@ -59,6 +60,11 @@ fun PreviewReciptScreen() {
 fun ReciptScreen(navController: NavController) {
     // 뒤로 가기 방지
     BackHandler { }
+
+
+    val context = LocalContext.current
+    val securePrefs = SecurePreferences.getInstance(context)
+    val userId = securePrefs.getLoginInfo().first ?: -1  // 로그인된 유저 ID 가져오기
 
     val receiptDataJson =
         navController.previousBackStackEntry?.savedStateHandle?.get<String>("receiptData")
@@ -191,10 +197,11 @@ fun ReciptScreen(navController: NavController) {
                                 }
                             }
                         }
-                        val context = LocalContext.current
+                        //val context = LocalContext.current
                         Button(
                             onClick = {
-                                saveReceiptItems(context, receiptList) { receiptList.clear() }
+                                //saveReceiptItems(context, receiptList) { receiptList.clear() }
+                                saveReceiptItems(context, userId, receiptList) { receiptList.clear() }
                             },
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -242,8 +249,57 @@ fun ReciptScreen(navController: NavController) {
 }
 
 
+//fun saveReceiptItems(
+//    context: Context, // 추가
+//    items: List<ReceiptItem>,
+//    onClearList: () -> Unit
+//) {
+//    if (items.isEmpty()) {
+//        Toast.makeText(context, "영수증의 재료들을 저장했습니다!", Toast.LENGTH_SHORT).apply {
+//            setGravity(android.view.Gravity.CENTER, 0, 0)
+//        }.show()
+//        Log.e("ReciptScreen", "❌ 저장할 항목이 없습니다.")
+//        return
+//    }
+//
+//    val receiptId = items.first().receiptId
+//    Log.d("saveReceiptItems", "📄 저장 요청 - receiptId: $receiptId, items: $items")
+//
+//    val saveItems = items.map {
+//        SaveReceiptItem(
+//            productName = it.productName,
+//            category = it.category,
+//            expirationDate = it.expirationDate ?: "2025-12-31"
+//        )
+//    }
+//
+//    val request = SaveReceiptRequest(receiptId, saveItems)
+//
+//    RetrofitClient.instance.saveReceiptItems(request).enqueue(object :
+//        Callback<List<FridgeItem>> {
+//        override fun onResponse(call: Call<List<FridgeItem>>, response: Response<List<FridgeItem>>) {
+//            if (response.isSuccessful) {
+//                Log.d("saveReceiptItems", "✅ 저장 성공")
+//                Toast.makeText(context, "영수증을 저장했습니다!", Toast.LENGTH_SHORT).show()  // 여기 추가
+//                onClearList()
+//            } else {
+//                val errorMessage = "영수증 저장 실패: ${response.code()}"
+//                Toast.makeText(context, errorMessage, Toast.LENGTH_SHORT).show()
+//                Log.e("saveReceiptItems", errorMessage)
+//            }
+//        }
+//
+//        override fun onFailure(call: Call<List<FridgeItem>>, t: Throwable) {
+//            val errorMessage = "네트워크 오류: ${t.message}"
+//            Toast.makeText(context, errorMessage, Toast.LENGTH_SHORT).show()
+//            Log.e("saveReceiptItems", errorMessage)
+//        }
+//    })
+//}
+
 fun saveReceiptItems(
-    context: Context, // 추가
+    context: Context,
+    userId: Int, // 유저 ID 추가
     items: List<ReceiptItem>,
     onClearList: () -> Unit
 ) {
@@ -256,7 +312,7 @@ fun saveReceiptItems(
     }
 
     val receiptId = items.first().receiptId
-    Log.d("saveReceiptItems", "📄 저장 요청 - receiptId: $receiptId, items: $items")
+    Log.d("saveReceiptItems", "📄 저장 요청 - receiptId: $receiptId, userId: $userId, items: $items")
 
     val saveItems = items.map {
         SaveReceiptItem(
@@ -266,14 +322,15 @@ fun saveReceiptItems(
         )
     }
 
-    val request = SaveReceiptRequest(receiptId, saveItems)
+    // 요청 객체에 userId 추가
+    val request = SaveReceiptRequest(receiptId, userId, saveItems)
 
     RetrofitClient.instance.saveReceiptItems(request).enqueue(object :
         Callback<List<FridgeItem>> {
         override fun onResponse(call: Call<List<FridgeItem>>, response: Response<List<FridgeItem>>) {
             if (response.isSuccessful) {
                 Log.d("saveReceiptItems", "✅ 저장 성공")
-                Toast.makeText(context, "영수증을 저장했습니다!", Toast.LENGTH_SHORT).show()  // 여기 추가
+                Toast.makeText(context, "영수증을 저장했습니다!", Toast.LENGTH_SHORT).show()
                 onClearList()
             } else {
                 val errorMessage = "영수증 저장 실패: ${response.code()}"
