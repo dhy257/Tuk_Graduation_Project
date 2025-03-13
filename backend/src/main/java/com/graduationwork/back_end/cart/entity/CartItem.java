@@ -1,9 +1,13 @@
 package com.graduationwork.back_end.cart.entity;
 
+import com.graduationwork.back_end.user.User;
 import jakarta.persistence.*;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
 import java.time.LocalDateTime;
-import com.graduationwork.back_end.User;
 
 @Entity
 @Table(name = "cart_item")

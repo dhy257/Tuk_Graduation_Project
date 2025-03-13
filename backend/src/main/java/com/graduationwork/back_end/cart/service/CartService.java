@@ -1,17 +1,17 @@
 package com.graduationwork.back_end.cart.service;
 
 import com.graduationwork.back_end.cart.dto.CartItemResponse;
-import com.graduationwork.back_end.cart.dto.CartRequest;
 import com.graduationwork.back_end.cart.entity.CartItem;
 import com.graduationwork.back_end.cart.repository.CartItemRepository;
-import com.graduationwork.back_end.User;
-import com.graduationwork.back_end.UserRepository;
+import com.graduationwork.back_end.user.User;
+import com.graduationwork.back_end.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
-import org.springframework.transaction.annotation.Transactional;
 @Service
 @RequiredArgsConstructor
 public class CartService {

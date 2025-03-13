@@ -1,6 +1,6 @@
 package com.graduationwork.back_end.notification.entity;
 
-import com.graduationwork.back_end.User;
+import com.graduationwork.back_end.user.User;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
