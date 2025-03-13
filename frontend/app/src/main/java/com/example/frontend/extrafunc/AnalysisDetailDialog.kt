@@ -14,8 +14,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+
 import com.example.frontend.screen.Ingredient
 import com.example.frontend.screen.IngredientState
+
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 

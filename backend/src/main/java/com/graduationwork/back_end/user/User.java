@@ -9,38 +9,49 @@ public class User {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id")  // DB 컬럼명
-    private Long userId;         // 자바 필드명
+    @Column(name = "id")  // DB 컬럼명 "id"
+    private Long id;  // 자바 필드명
 
     private String username;
     private String email;
     private String password;
 
-    @Column(nullable = false, updatable = false)
-    private LocalDateTime created_at;
+    @Column(name = "push_token")
+    private String pushToken;
 
-    public User() {}
+    private String timezone; // 예: "Asia/Seoul"
 
-    public User(String username, String email, String password) {
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private LocalDateTime createdAt;
+
+    public User() {
+        // 기본 생성자
+    }
+
+    /**
+     * pushToken, timezone도 함께 받는 생성자
+     */
+    public User(String username, String email, String password, String pushToken, String timezone) {
         this.username = username;
         this.email = email;
         this.password = password;
-        this.created_at = LocalDateTime.now();
+        this.pushToken = pushToken;
+        this.timezone = timezone;
+        this.createdAt = LocalDateTime.now();
     }
 
-    // 수정된 getter와 setter
+    // -- Getter / Setter --
+
     public Long getUserId() {
-        return userId;
+        return id;
     }
-
     public void setUserId(Long userId) {
-        this.userId = userId;
+        this.id = userId;
     }
 
     public String getUsername() {
         return username;
     }
-
     public void setUsername(String username) {
         this.username = username;
     }
@@ -48,7 +59,6 @@ public class User {
     public String getEmail() {
         return email;
     }
-
     public void setEmail(String email) {
         this.email = email;
     }
@@ -56,23 +66,36 @@ public class User {
     public String getPassword() {
         return password;
     }
-
     public void setPassword(String password) {
         this.password = password;
     }
 
-    public LocalDateTime getCreated_at() {
-        return created_at;
+    public String getPushToken() {
+        return pushToken;
+    }
+    public void setPushToken(String pushToken) {
+        this.pushToken = pushToken;
     }
 
-    public void setCreated_at(LocalDateTime created_at) {
-        this.created_at = created_at;
+    public String getTimezone() {
+        return timezone;
+    }
+    public void setTimezone(String timezone) {
+        this.timezone = timezone;
     }
 
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    // Persist 시점에 createdAt이 비어 있으면 현재 시간으로 설정
     @PrePersist
     public void prePersist() {
-        if (created_at == null) {
-            created_at = LocalDateTime.now(); // 현재 시간으로 설정
+        if (this.createdAt == null) {
+            this.createdAt = LocalDateTime.now();
         }
     }
 }
