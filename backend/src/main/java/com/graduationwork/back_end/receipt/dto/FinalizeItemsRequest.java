@@ -5,12 +5,16 @@ import java.util.List;
 
 public class FinalizeItemsRequest {
     private Long receiptId;
+    private Long userId;
     private List<ItemRequestDto> items = new ArrayList<>(); // ✅ 기본값으로 빈 리스트 설정
 
     public Long getReceiptId() {
         return receiptId;
     }
 
+    public Long getUserId() { return userId; }
+
+    public void setUserId(Long userId) { this.userId = userId; }
     public void setReceiptId(Long receiptId) {
         this.receiptId = receiptId;
     }

@@ -1,6 +1,7 @@
 package com.example.frontend
 
 object Routes {
+    var LoadingScreen = "LoadingScreen"
     var LoginScreen = "LoginScreen"
     var RegisterScreen = "RegisterScreen"
     var MainScreen = "MainScreen"
@@ -11,6 +12,7 @@ object Routes {
     var FridgeScreen = "FridgeScreen"
     var ReciptScreen = "ReciptScreen"
     var HistoryListScreen = "HistoryListScreen"
+    var UsedFridgeScreen = "UsedFridgeScreen"
     var AnalysisScreen = "AnalysisScreen"
     var SettingScreen = "SettingScreen"
     var UserRecommendScreen = "UserRecommendScreen"
