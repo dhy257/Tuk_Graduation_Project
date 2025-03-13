@@ -1,11 +1,11 @@
 package com.graduationwork.back_end.notification.service;
 
 
-import com.graduationwork.back_end.notification.entity.UserNotification;
 import com.graduationwork.back_end.notification.dto.NotificationSettingsRequest;
+import com.graduationwork.back_end.notification.entity.UserNotification;
 import com.graduationwork.back_end.notification.repository.NotificationSettingsRepository;
-import com.graduationwork.back_end.User;
-import com.graduationwork.back_end.UserRepository;
+import com.graduationwork.back_end.user.User;
+import com.graduationwork.back_end.user.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 

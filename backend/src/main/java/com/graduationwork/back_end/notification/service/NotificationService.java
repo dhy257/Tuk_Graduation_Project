@@ -3,11 +3,11 @@ package com.graduationwork.back_end.notification.service;
 import com.graduationwork.back_end.notification.NotificationCandidate;
 import com.graduationwork.back_end.notification.entity.NotificationLog;
 import com.graduationwork.back_end.notification.repository.NotificationLogRepository;
-import com.graduationwork.back_end.notification.service.PushNotificationService;
 import com.graduationwork.back_end.receipt.repository.ItemRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
@@ -24,7 +24,6 @@ public class NotificationService {
     @Autowired
     private PushNotificationService pushNotificationService;
 
-    // 매일 자정(서버 기준) 실행; 필요에 따라 cron 표현식을 조정하세요.
     @Scheduled(cron = "0 0 0 * * ?")
     public void checkAndSendNotifications() {
         // ItemRepository의 native query를 통해 푸쉬 알림 대상 데이터를 조회합니다.
