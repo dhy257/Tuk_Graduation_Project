@@ -38,29 +38,18 @@ fun DDayBar() {
     // 서버에서 받은 냉장고 아이템을 저장할 상태
     var fridgeItems by remember { mutableStateOf<List<FridgeItem>>(emptyList()) }
 
-    /**
-     * 서버 호출 로직 (develop에서 가져온 코드)
-     * - “보관중” 상태만 필터
-     * - D-Day == -1인 항목은 제거
-     */
+    //서버에서 데이터 가져오기 (뷰모델 없이 직접 API 호출)
+
     LaunchedEffect(userId) {
         if (userId != -1) {
             RetrofitClient.instance.getFridgeItems(userId).enqueue(object : Callback<List<FridgeItem>> {
                 override fun onResponse(call: Call<List<FridgeItem>>, response: Response<List<FridgeItem>>) {
                     if (response.isSuccessful) {
                         response.body()?.let { items ->
-                            val today = LocalDate.now()
 
-                            // HEAD 쪽 “Log.d” 활용 예
+                            fridgeItems = items.filter { it.status == "보관중" } // "보관중" 상태만 필터링
                             Log.d("DDayBar", "서버에서 받은 냉장고 아이템 개수: ${items.size}")
 
-                            // “보관중” & D-Day != -1
-                            fridgeItems = items
-                                    .filter { it.status == "보관중" }
-                                    .filter {
-                                        val dDay = ChronoUnit.DAYS.between(today, LocalDate.parse(it.expirationDate)).toInt()
-                                        dDay != -1
-                                    }
                         }
                     } else {
                         Log.e("DDayBar", "냉장고 아이템 불러오기 실패: ${response.code()}")
