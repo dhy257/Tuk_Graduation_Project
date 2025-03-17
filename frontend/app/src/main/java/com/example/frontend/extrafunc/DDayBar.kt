@@ -24,32 +24,54 @@ import retrofit2.Response
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
-/**
- * D-Day 바 컴포넌트
- * - develop: 서버 연동, fridgeItems 상태로 관리
- * - HEAD: D-Day 색상 로직 / UI 구조 합침
- */
 @Composable
 fun DDayBar() {
     val context = LocalContext.current
     val securePrefs = SecurePreferences.getInstance(context)
-    val userId = securePrefs.getLoginInfo().first ?: -1  // 로그인된 유저 ID
+    val userId = securePrefs.getLoginInfo().first ?: -1 // 로그인된 유저 ID 가져오기
 
-    // 서버에서 받은 냉장고 아이템을 저장할 상태
+    // 서버에서 받은 데이터를 저장할 리스트
     var fridgeItems by remember { mutableStateOf<List<FridgeItem>>(emptyList()) }
 
+//    //서버에서 데이터 가져오기 (뷰모델 없이 직접 API 호출)
+//    LaunchedEffect(userId) {
+//        if (userId != -1) {
+//            RetrofitClient.instance.getFridgeItems(userId).enqueue(object : Callback<List<FridgeItem>> {
+//                override fun onResponse(call: Call<List<FridgeItem>>, response: Response<List<FridgeItem>>) {
+//                    if (response.isSuccessful) {
+//                        response.body()?.let { items ->
+//                            fridgeItems = items.filter { it.status == "보관중" } // "보관중" 상태만 필터링
+//                            Log.d("DDayBar", "서버에서 받은 냉장고 아이템 개수: ${items.size}")
+//                        }
+//                    } else {
+//                        Log.e("DDayBar", "냉장고 아이템 불러오기 실패: ${response.code()}")
+//                    }
+//                }
+//
+//                override fun onFailure(call: Call<List<FridgeItem>>, t: Throwable) {
+//                    Log.e("DDayBar", "네트워크 오류: ${t.message}")
+//                }
+//            })
+//        }
+//    }
+    //임시 Dday -1 안보이게//
     //서버에서 데이터 가져오기 (뷰모델 없이 직접 API 호출)
-
     LaunchedEffect(userId) {
         if (userId != -1) {
             RetrofitClient.instance.getFridgeItems(userId).enqueue(object : Callback<List<FridgeItem>> {
                 override fun onResponse(call: Call<List<FridgeItem>>, response: Response<List<FridgeItem>>) {
                     if (response.isSuccessful) {
                         response.body()?.let { items ->
+                            val today = LocalDate.now()
 
-                            fridgeItems = items.filter { it.status == "보관중" } // "보관중" 상태만 필터링
-                            Log.d("DDayBar", "서버에서 받은 냉장고 아이템 개수: ${items.size}")
+                            fridgeItems = items
+                                .filter { it.status == "보관중" } // "보관중" 상태만 필터링
+                                .filter {
+                                    val dDay = ChronoUnit.DAYS.between(today, LocalDate.parse(it.expirationDate))
+                                    dDay.toInt() != -1  // D-Day가 -1이면 제거
+                                }
 
+                            Log.d("DDayBar", "서버에서 받은 냉장고 아이템 개수: ${items.size}, 필터링 후: ${fridgeItems.size}")
                         }
                     } else {
                         Log.e("DDayBar", "냉장고 아이템 불러오기 실패: ${response.code()}")
@@ -63,76 +85,71 @@ fun DDayBar() {
         }
     }
 
-    /**
-     * TOP 3만 추려서 D-Day를 표시 (HEAD와 develop 로직을 합침)
-     */
     val sortedIngredients = fridgeItems
-            .sortedBy { it.expirationDate } // 가장 빠른 유통기한 순
-            .take(3)
+        .sortedBy { it.expirationDate }
+        .take(3)
 
-    // 유통기한 임박 재료가 없을 경우
     if (sortedIngredients.isEmpty()) {
+        // 재료가 없을 때 가운데 정렬된 메시지 표시
         Box(
-                modifier = Modifier
-                        .fillMaxWidth()
-                        .height(115.dp),
-                contentAlignment = Alignment.Center
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(115.dp),
+            contentAlignment = Alignment.Center
         ) {
             Text(
-                    text = "유통기한이 임박한 재료가 없습니다",
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.Gray
+                text = "유통기한이 임박한 재료가 없습니다",
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.Gray
             )
         }
     } else {
         Row(
-                modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-                verticalAlignment = Alignment.CenterVertically
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                    text = "Today",
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFF1A72D3)
+                text = "Today",
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color(0xFF1A72D3)
             )
 
-            // TOP3 재료 각각 D-Day 표시
             sortedIngredients.forEach { ingredient ->
-                val dDay = ChronoUnit.DAYS.between(
-                        LocalDate.now(),
-                        LocalDate.parse(ingredient.expirationDate)
-                ).toInt()
+                val dDay = ChronoUnit.DAYS.between(LocalDate.now(), LocalDate.parse(ingredient.expirationDate)).toInt()
 
-                // ✅ D-Day 색상 설정 (HEAD에서 사용하던 주석)
+                // D-Day 색상 설정
                 val dDayColor = when {
-                    dDay == 0 -> Color(0xFFD32F2F)  // 당일 (빨강)
+                    dDay == 0 -> Color(0xFFD32F2F) // 당일 (빨강)
                     dDay in 1..3 -> Color(0xFFFFA000) // 1~3일 (주황)
-                    else -> Color(0xFF388E3C)        // 4일 이상 (초록)
+                    else -> Color(0xFF388E3C) // 4일 이상 (초록)
                 }
 
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
                     Image(
-                            painter = painterResource(id = getImageForCategory(ingredient.category)),
-                            contentDescription = ingredient.name,
-                            modifier = Modifier
-                                    .size(40.dp)
-                                    .background(Color.White, shape = CircleShape)
-                                    .padding(5.dp)
+                        painter = painterResource(id = getImageForCategory(ingredient.category)),
+                        contentDescription = ingredient.name,
+                        modifier = Modifier
+                            .size(40.dp)
+                            .background(Color.White, shape = CircleShape)
+                            .padding(5.dp)
                     )
                     Text(
-                            text = "D-$dDay",
-                            fontSize = 12.sp,
-                            color = dDayColor
+                        text = "D-$dDay",
+                        fontSize = 12.sp,
+                        color = dDayColor
                     )
                     Text(
-                            text = ingredient.name,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color(0xFF1A72D3)
+                        text = ingredient.name,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFF1A72D3)
                     )
                 }
             }

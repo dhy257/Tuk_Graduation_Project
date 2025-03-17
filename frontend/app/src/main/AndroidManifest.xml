@@ -19,7 +19,6 @@
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-
     <!--인터넷 연결-->
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
@@ -47,9 +46,6 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
-        <!--SplashScreen -->
-        <activity android:name="com.example.frontend.MainActivity" android:exported="false"></activity>
-
         <!--일반 알람 리시버 추가 -->
         <receiver android:name=".AlarmReceiver" android:exported="false">
             <intent-filter>

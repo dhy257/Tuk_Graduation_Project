@@ -3,9 +3,7 @@ package com.example.frontend
 import android.content.Context
 import android.content.Intent
 import android.provider.CalendarContract
-
 import com.example.frontend.screen.Ingredient
-
 
 fun addExpiryToCalendar(context: Context, ingredients: List<Ingredient>) {
     val intent = Intent(Intent.ACTION_INSERT).apply {
