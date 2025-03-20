@@ -12,6 +12,7 @@ import com.graduationwork.back_end.receipt.service.ItemService;
 import com.graduationwork.back_end.user.User;
 import com.graduationwork.back_end.user.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -136,5 +137,33 @@ public class ItemController {
                 .map(ItemDto::new)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(responseDto);
+    }
+
+    // 특정 날짜에 유통기한이 만료되는 식재료 조회
+    @GetMapping("/expiring")
+    public ResponseEntity<List<ItemDto>> getItemsExpiringOnDate(
+            @RequestParam("date") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+
+        List<Item> items = itemRepository.findByExpirationDate(date);
+
+        // Item → ItemDto 변환
+        List<ItemDto> response = items.stream()
+                .map(ItemDto::new)
+                .collect(Collectors.toList());
+
+        return ResponseEntity.ok(response);
+    }
+
+    // 특정 월에 유통기한이 만료되는 날짜 목록 조회
+    @GetMapping("/expiring-dates")
+    public ResponseEntity<List<String>> getExpiringDatesByMonth(
+            @RequestParam("year") int year, @RequestParam("month") int month) {
+
+        List<LocalDate> dates = itemRepository.findDistinctExpirationDates(year, month);
+        List<String> formattedDates = dates.stream()
+                .map(LocalDate::toString)
+                .collect(Collectors.toList());
+
+        return ResponseEntity.ok(formattedDates);
     }
 }
