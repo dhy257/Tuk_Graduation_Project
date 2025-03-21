@@ -1,5 +1,7 @@
 package com.example.frontend.api
 
+import com.example.frontend.model.CartAddRequest
+import com.example.frontend.model.CartItem
 import com.example.frontend.model.DirectAddRequest
 import com.example.frontend.model.FridgeItem
 import com.example.frontend.model.LoginRequest
@@ -10,11 +12,13 @@ import okhttp3.RequestBody
 import okhttp3.ResponseBody
 import retrofit2.Call
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.Multipart
 import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Part
+import retrofit2.http.Path
 import retrofit2.http.Query
 
 //// 아이템 상태 변경 요청 데이터 클래스
@@ -36,8 +40,6 @@ interface ApiService {
     @GET("item/storage")
     fun getFridgeItems(@Query("userId") userId: Int): Call<List<FridgeItem>>
 
-    //    @PUT("/item/status")
-//    fun updateItemStatus(@Body request: UpdateItemStatusRequest): Call<FridgeItem>
     @PUT("/item/status")
     fun updateItemStatus(@Body request: UpdateItemStatusRequest): Call<FridgeItem>
 
@@ -54,5 +56,21 @@ interface ApiService {
 
     @POST("/item/save")
     fun saveReceiptItems(@Body request: SaveReceiptRequest): Call<List<FridgeItem>>
+
+    // 장바구니 아이템 추가
+    @POST("/api/cart")
+    fun addCartItem(@Body request: CartAddRequest): Call<Void>
+
+    // 장바구니 아이템 조회 (유저 ID 기준)
+    @GET("/api/cart/{userId}")
+    fun getCartItems(@Path("userId") userId: Int): Call<List<CartItem>>
+
+    // 장바구니 아이템 삭제 (아이템 ID 기준)
+    @DELETE("/api/cart/item/{itemId}")
+    fun deleteCartItem(@Path("itemId") itemId: Int): Call<Void>
+
+    // 장바구니 전체 삭제 (유저 ID 기준)
+    @DELETE("/api/cart/{userId}")
+    fun clearCart(@Path("userId") userId: Int): Call<Void>
 
 }

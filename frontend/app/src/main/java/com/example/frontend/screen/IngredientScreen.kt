@@ -44,6 +44,8 @@ import com.example.frontend.extrafunc.BottomNavigationBar
 import com.example.frontend.extrafunc.ingredientfunc.CartIngredientRow
 import com.example.frontend.extrafunc.DatePickerModal
 import com.example.frontend.extrafunc.ingredientfunc.IngredientRow
+import com.example.frontend.model.CartAddRequest
+import com.example.frontend.model.CartItem
 import com.example.frontend.model.DirectAddItem
 import com.example.frontend.model.DirectAddRequest
 import com.example.frontend.pretendard
@@ -55,11 +57,12 @@ import retrofit2.Response
 // 냉장고 재료 리스트 (전역 변수)
 var fridgeList = mutableStateListOf<Ingredient>()
 
-// 장바구니 리스트 (전역 변수로 변경하여 상태 유지)
-val cartList = mutableStateListOf<String>()
+//// 장바구니 리스트 (전역 변수로 변경하여 상태 유지)
+//val cartList = mutableStateListOf<String>()
 
 val ingredientList = mutableStateListOf<Ingredient>()
-
+// 장바구니 아이템 리스트 (전역 변수)
+val cartItems = mutableStateListOf<CartItem>()
 @Composable
 fun IngredientScreen(navController: NavController
 ) {
@@ -74,22 +77,16 @@ fun IngredientScreen(navController: NavController
     var expanded by remember { mutableStateOf(false) }
     var selectedCategory by remember { mutableStateOf(foodCategories.first()) }
 
-//    // 팝업 상태 & 메시지
-//    var showPopup by remember { mutableStateOf(false) }
-//    var popupMessage by remember { mutableStateOf("") }
-//    val coroutineScope = rememberCoroutineScope() //CoroutineScope 선언
-//
-//    // 팝업 메시지
-//    if (showPopup) {
-//        TopPopupMessage(message = "새로운 재료(${ingredientList.size})가 추가되었습니다") {
-//            showPopup = false
-//        }
-//    }
-
     val context = LocalContext.current
     val securePrefs = SecurePreferences.getInstance(context)
     val userId = securePrefs.getLoginInfo().first ?: -1  // 로그인된 유저 ID 가져오기
-
+    // 장바구니 데이터 가져오기 (컴포넌트가 시작될 때 실행)
+    LaunchedEffect(userId) {
+        fetchCartItems(userId) { newCartItems ->
+            cartItems.clear()
+            cartItems.addAll(newCartItems)
+        }
+    }
     // 가장 외부 배경색 맞추기 박스
     Box(
         modifier = Modifier
@@ -636,7 +633,13 @@ fun IngredientScreen(navController: NavController
                                                 )
                                                 .clickable {
                                                     if (selfIngredient.text.isNotEmpty()) {
-                                                        cartList.add(selfIngredient.text) // 장바구니에 추가
+                                                        sendCartAddRequest(context, userId, selfIngredient.text) {
+                                                            // 성공하면 장바구니 목록 새로고침
+                                                            fetchCartItems(userId) { newCartItems ->
+                                                                cartItems.clear()
+                                                                cartItems.addAll(newCartItems)
+                                                            }
+                                                        }
                                                         selfIngredient = TextFieldValue("") // 입력 초기화
                                                     }
                                                 }, contentAlignment = Alignment.Center
@@ -665,20 +668,30 @@ fun IngredientScreen(navController: NavController
                                         .wrapContentHeight()
                                 ) {
                                     Column {
-                                        if (cartList.isNotEmpty()) {
-                                            if (cartList.size > 3) {
+                                        if (cartItems.isNotEmpty()) {
+                                            if (cartItems.size > 3) {
                                                 LazyColumn(
                                                     modifier = Modifier
                                                         .fillMaxWidth()
-                                                        .height(180.dp) // 최대 높이 설정 (스크롤 가능)
+                                                        .height(180.dp) // 3개 이상이면 스크롤 가능
                                                 ) {
-                                                    items(cartList) { ingredientName ->
-                                                        CartIngredientRow(ingredientName, cartList)
+                                                    items(cartItems) { cartItem ->
+                                                        CartIngredientRow(cartItem, userId) {
+                                                            fetchCartItems(userId) { newCartItems ->
+                                                                cartItems.clear()
+                                                                cartItems.addAll(newCartItems)
+                                                            }
+                                                        }
                                                     }
                                                 }
                                             } else {
-                                                cartList.forEach { ingredientName ->
-                                                    CartIngredientRow(ingredientName, cartList)
+                                                cartItems.forEach { cartItem ->
+                                                    CartIngredientRow(cartItem, userId) {
+                                                        fetchCartItems(userId) { newCartItems ->
+                                                            cartItems.clear()
+                                                            cartItems.addAll(newCartItems)
+                                                        }
+                                                    }
                                                 }
                                             }
                                         } else {
@@ -712,8 +725,13 @@ fun IngredientScreen(navController: NavController
                                                     )
                                                 )
                                                 .clickable {
-                                                    if (cartList.isNotEmpty()) {
-                                                        cartList.clear() // 리스트 비우기 (추가 후 리셋)
+                                                    if (cartItems.isNotEmpty()) {
+                                                        clearCart(context, userId) {
+                                                            fetchCartItems(userId) { newCartItems ->
+                                                                cartItems.clear()
+                                                                cartItems.addAll(newCartItems)  // 장바구니 전체 삭제 후 목록 갱신
+                                                            }
+                                                        }
                                                     }
                                                 },
                                             contentAlignment = Alignment.Center
@@ -854,6 +872,101 @@ fun sendDirectAddRequest(context: Context, userId: Int, ingredients: List<Ingred
     })
 }
 
+fun sendCartAddRequest(context: Context, userId: Int, itemName: String, onSuccess: () -> Unit) {
+    if (itemName.isEmpty()) return
+
+    val request = CartAddRequest(userId, itemName)
+
+    RetrofitClient.instance.addCartItem(request).enqueue(object : Callback<Void> {
+        override fun onResponse(call: Call<Void>, response: Response<Void>) {
+            if (response.isSuccessful) {
+                Toast.makeText(context, "장바구니 추가 성공!", Toast.LENGTH_SHORT).show()
+                Log.d("IngredientScreen", "장바구니 추가 성공")
+                onSuccess() // 성공 후 UI 업데이트
+            } else {
+                val errorMessage = "장바구니 추가 실패: ${response.code()}"
+                Toast.makeText(context, errorMessage, Toast.LENGTH_SHORT).show()
+                Log.e("IngredientScreen", errorMessage)
+            }
+        }
+
+        override fun onFailure(call: Call<Void>, t: Throwable) {
+            val errorMessage = "네트워크 오류: ${t.message}"
+            Toast.makeText(context, errorMessage, Toast.LENGTH_SHORT).show()
+            Log.e("IngredientScreen", errorMessage)
+        }
+    })
+}
+
+// 장바구니 데이터 가져오기
+fun fetchCartItems(userId: Int, updateCartState: (List<CartItem>) -> Unit) {
+    RetrofitClient.instance.getCartItems(userId).enqueue(object : Callback<List<CartItem>> {
+        override fun onResponse(call: Call<List<CartItem>>, response: Response<List<CartItem>>) {
+            if (response.isSuccessful) {
+                response.body()?.let { items ->
+                    Log.d("fetchCartItems", "장바구니 불러오기 성공: ${items.size}개")
+
+                    // 각 아이템의 ID 로그 찍기
+                    items.forEach { item ->
+                        Log.d("fetchCartItems", "아이템: ${item.itemName}, ID: ${item.cartItemId}")
+                    }
+
+                    updateCartState(items)  // UI 갱신
+                }
+            } else {
+                Log.e("fetchCartItems", "장바구니 불러오기 실패: ${response.code()}")
+            }
+        }
+
+        override fun onFailure(call: Call<List<CartItem>>, t: Throwable) {
+            Log.e("fetchCartItems", "네트워크 오류: ${t.message}")
+        }
+    })
+}
+// 장바구니 아이템 삭제 API 호출
+fun deleteCartItem(context: Context, itemId: Int, userId: Int, onCartUpdated: (List<CartItem>) -> Unit) {
+    Log.d("CartIngredientRow", "삭제 요청 - 아이템 ID: $itemId")  // 삭제 요청 로그 추가
+
+    RetrofitClient.instance.deleteCartItem(itemId).enqueue(object : Callback<Void> {
+        override fun onResponse(call: Call<Void>, response: Response<Void>) {
+            if (response.isSuccessful) {
+                Log.d("CartIngredientRow", "장바구니 아이템 삭제 성공 (ID: $itemId)")
+                Toast.makeText(context, "장바구니에서 삭제되었습니다!", Toast.LENGTH_SHORT).show()
+
+                // 삭제 후 장바구니 최신 목록 가져오기
+                fetchCartItems(userId, onCartUpdated)  // UI 갱신 함수 호출
+            } else {
+                Log.e("CartIngredientRow", "장바구니 아이템 삭제 실패: ${response.code()} - ${response.errorBody()?.string()}")
+            }
+        }
+
+        override fun onFailure(call: Call<Void>, t: Throwable) {
+            Log.e("CartIngredientRow", "네트워크 오류: ${t.message}")
+        }
+    })
+}
+// 장바구니 전체 삭제 API 호출
+fun clearCart(context: Context, userId: Int, onCartCleared: () -> Unit) {
+    Log.d("clearCart", "장바구니 전체 삭제 요청 (User ID: $userId)")
+
+    RetrofitClient.instance.clearCart(userId).enqueue(object : Callback<Void> {
+        override fun onResponse(call: Call<Void>, response: Response<Void>) {
+            if (response.isSuccessful) {
+                Log.d("clearCart", "🛒 장바구니 전체 삭제 성공")
+                Toast.makeText(context, "장바구니를 비웠습니다!", Toast.LENGTH_SHORT).show()
+
+                // 장바구니 비운 후 UI 갱신
+                onCartCleared()
+            } else {
+                Log.e("clearCart", "장바구니 전체 삭제 실패: ${response.code()} - ${response.errorBody()?.string()}")
+            }
+        }
+
+        override fun onFailure(call: Call<Void>, t: Throwable) {
+            Log.e("clearCart", "네트워크 오류: ${t.message}")
+        }
+    })
+}
 
 @Preview(showBackground = true)
 @Composable
