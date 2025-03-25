@@ -8,6 +8,7 @@ import com.graduationwork.back_end.receipt.model.Receipt;
 import com.graduationwork.back_end.receipt.repository.ReceiptRepository;
 import com.graduationwork.back_end.user.User;
 import com.graduationwork.back_end.user.repository.UserRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
@@ -19,6 +20,7 @@ import java.io.File;
 import java.io.IOException;
 import java.util.*;
 
+@Slf4j
 @Service
 public class ReceiptService {
 
@@ -26,7 +28,7 @@ public class ReceiptService {
     private ReceiptRepository receiptRepository;
 
     @Autowired
-    private UserRepository userRepository; // ✅ UserRepository 추가
+    private UserRepository userRepository;
 
     @Autowired
     private ReceiptOcr receiptOcr;
@@ -34,55 +36,49 @@ public class ReceiptService {
     @Value("${file.upload-dir:uploads/}")
     private String uploadDir;
 
-    /**
-     * 1. 파일 저장 → OCR 텍스트 추출 → Receipt DB 저장
-     * 2. OCR 텍스트에서 상품명만 파싱
-     * 3. 각 상품명에 대해 /predict API 호출로 카테고리 예측
-     * 4. 예측 결과(PredictedItemDto 리스트) 반환
-     */
+    private static final Set<String> BLOCKED_WORDS = Set.of(
+            "증정", "사은품", "행사", "할인", "쿠폰", "이벤트", "덤", "1+1", "세일", "무료" , "개" , "감사" , "합니다" ,"입", "도", "통"
+    );
+
     public List<PredictedItemDto> processAndPredict(MultipartFile file, Long userId) throws IOException {
-        // ✅ userId로 User 객체 찾기
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("해당 ID의 사용자를 찾을 수 없습니다: " + userId));
 
-        // 파일 저장
         String imagePath = saveImage(file);
 
-        // OCR 처리
         File savedFile = new File(imagePath);
         String ocrText = receiptOcr.extractTextFromImage(savedFile);
 
-        System.out.println("OCR에서 추출한 텍스트: " + ocrText);
+        log.debug("OCR에서 추출한 텍스트: {}", ocrText);
 
-        // Receipt 엔티티 생성 및 DB 저장
         Receipt receipt = new Receipt();
-        receipt.setUser(user); // ✅ User 객체 설정
+        receipt.setUser(user);
         receipt.setReceiptImage(imagePath);
         receipt.setReceiptText(ocrText);
         Receipt savedReceipt = receiptRepository.save(receipt);
 
-        // OCR 텍스트에서 상품명만 파싱 ("상품명   수량   금액" 형태)
-        List<String> productNames = parseProductNames(ocrText);
+        List<String> originalNames = parseProductNames(ocrText);
+        log.debug("OCR 파싱 결과 원본 상품명 목록: {}", originalNames);
 
-        // 각 상품명마다 /predict API 호출하여 예측 카테고리 획득
         List<PredictedItemDto> predictedItems = new ArrayList<>();
-        for (String productName : productNames) {
-            String predictedCategory = predictCategory(productName);
-            predictedItems.add(new PredictedItemDto(savedReceipt.getId(), productName, predictedCategory));
+        for (String originalName : originalNames) {
+            String cleanedName = cleanProductName(originalName);
+            if (cleanedName.isBlank()) continue;
+
+            String predictedCategory = predictCategory(cleanedName);
+            log.debug("상품명 처리: 원본='{}' → 후처리='{}' → 예측카테고리='{}'", originalName, cleanedName, predictedCategory);
+
+            predictedItems.add(new PredictedItemDto(savedReceipt.getId(), cleanedName, predictedCategory));
         }
 
         return predictedItems;
     }
 
-    // 파일을 로컬에 저장 (디렉토리 없으면 생성)
     private String saveImage(MultipartFile file) throws IOException {
-        // ✅ MacOS에서 접근 가능한 절대 경로 설정
-        String userHome = System.getProperty("user.home"); // 사용자의 홈 디렉토리
-        String uploadPath = userHome + File.separator + "uploads"; // ~/uploads 디렉토리
+        String userHome = System.getProperty("user.home");
+        String uploadPath = userHome + File.separator + "uploads";
 
         File uploadDirectory = new File(uploadPath);
-
-        // ✅ 디렉토리가 없으면 생성
         if (!uploadDirectory.exists()) {
             boolean isCreated = uploadDirectory.mkdirs();
             if (!isCreated) {
@@ -90,27 +86,20 @@ public class ReceiptService {
             }
         }
 
-        // ✅ 파일명 설정 (현재시간_원본파일명)
         String fileName = System.currentTimeMillis() + "_" + file.getOriginalFilename();
         String filePath = uploadDirectory + File.separator + fileName;
 
-        // ✅ 파일 저장
         File destFile = new File(filePath);
         file.transferTo(destFile);
 
-        // ✅ 파일 저장 경로 출력 (디버깅용)
-        System.out.println("파일 저장 경로: " + destFile.getAbsolutePath());
-
-        return destFile.getAbsolutePath(); // 저장된 파일 경로 반환
+        log.info("파일 저장 경로: {}", destFile.getAbsolutePath());
+        return destFile.getAbsolutePath();
     }
 
-
-    // OCR 텍스트에서 상품명만 파싱 (수량과 금액은 무시)
-
-    // 기존 parseProductNames 메서드를 아래와 같이 수정하세요.
-    private List<String> parseProductNames(String ocrResponseJson) {
+    public List<String> parseProductNames(String ocrResponseJson) {
         List<String> productNames = new ArrayList<>();
         ObjectMapper mapper = new ObjectMapper();
+
         try {
             JsonNode root = mapper.readTree(ocrResponseJson);
             JsonNode images = root.path("images");
@@ -124,9 +113,13 @@ public class ReceiptService {
                             JsonNode items = subResult.path("items");
                             if (items.isArray()) {
                                 for (JsonNode item : items) {
-                                    String name = item.path("name").path("text").asText(null);
-                                    if (name != null && !name.isEmpty()) {
-                                        productNames.add(name);
+                                    try {
+                                        String name = item.path("name").path("text").asText(null);
+                                        if (name != null && !name.isEmpty()) {
+                                            productNames.add(name);
+                                        }
+                                    } catch (Exception e) {
+                                        log.warn("❗ OCR 항목 파싱 실패: {}", e.getMessage());
                                     }
                                 }
                             }
@@ -135,45 +128,73 @@ public class ReceiptService {
                 }
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("❗ OCR JSON 파싱 오류", e);
         }
-        System.out.println("파싱된 상품명 리스트: " + productNames);
+
         return productNames;
     }
 
+    private String cleanProductName(String rawText) {
+        if (rawText == null || rawText.isBlank()) return "";
 
-    // /predict API 호출하여 상품명 기반 예측 카테고리 반환
+        // 1. 괄호나 중괄호 안의 내용 제거: (내용), {내용}, [내용]
+        String cleaned = rawText.replaceAll("[\\(\\{\\[].*?[\\)\\}\\]]", "");
+
+        // 2. 닫는 괄호나 중괄호 다음 문자 제거: ex) '롯데)초코바' → '초코바'
+        cleaned = cleaned.replaceAll("[^)\\}\\s]*[)\\}]", "");
+
+        // 3. 특수문자 (예: *, ], 등) 제거
+        cleaned = cleaned.replaceAll("[^가-힣0-9\\s]", "");
+
+        // 4. 숫자 제거
+        cleaned = cleaned.replaceAll("[0-9]", "");
+
+        // 5. 영어 제거
+        cleaned = cleaned.replaceAll("[a-zA-Z]", "");
+
+        // 6. 공백 정리
+        cleaned = cleaned.trim().replaceAll("\\s{2,}", " ");
+
+        // 한 글자 단어 필터링 (삼, 수 등 단독으로 의미 없는 경우)
+        if (cleaned.length() < 2) return "";
+
+
+        // 7. 블록된 단어 제거
+        for (String blocked : BLOCKED_WORDS) {
+            if (cleaned.contains(blocked)) return "";
+        }
+
+        return cleaned;
+    }
+
+
+
+
+
     private String predictCategory(String productName) {
         try {
             RestTemplate restTemplate = new RestTemplate();
-            String predictUrl = "http://localhost:8080/predict"; // 필요에 따라 변경
+            String predictUrl = "http://127.0.0.1:5000/predict";
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
 
-            // 요청 형식에 맞게 "text" 키로 상품명을 전달
             Map<String, List<String>> requestBody = new HashMap<>();
             requestBody.put("text", Collections.singletonList(productName));
 
             HttpEntity<Map<String, List<String>>> entity = new HttpEntity<>(requestBody, headers);
             ResponseEntity<Map> response = restTemplate.postForEntity(predictUrl, entity, Map.class);
 
-            System.out.println("🔹 /predict API 응답: " + response.getBody());
+            log.debug("🔹 /predict API 응답: {}", response.getBody());
 
             if (response.getStatusCode() == HttpStatus.OK && response.getBody() != null) {
-                // 기존 방식: "category" 키가 있는 경우
                 if (response.getBody().containsKey("category")) {
                     return response.getBody().get("category").toString();
-                }
-                // 새로운 방식: "predictions" 키가 있는 경우
-                else if (response.getBody().containsKey("predictions")) {
+                } else if (response.getBody().containsKey("predictions")) {
                     Object predictionsObj = response.getBody().get("predictions");
-                    if (predictionsObj instanceof Map) {
-                        Map predictions = (Map) predictionsObj;
-                        // 직접 상품명 키가 존재하는지 확인
+                    if (predictionsObj instanceof Map predictions) {
                         if (predictions.containsKey(productName)) {
                             return predictions.get(productName).toString();
                         } else {
-                            // 만약 정확한 키가 없으면, 유사한 키를 찾아 반환할 수 있습니다.
                             for (Object key : predictions.keySet()) {
                                 if (key.toString().contains(productName) || productName.contains(key.toString())) {
                                     return predictions.get(key).toString();
@@ -184,7 +205,7 @@ public class ReceiptService {
                 }
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("❗ /predict API 호출 실패", e);
         }
         return "미분류";
     }
