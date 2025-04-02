@@ -16,6 +16,7 @@ import com.example.frontend.screen.ReciptScreen
 import com.example.frontend.screen.RegisterScreen
 import com.example.frontend.screen.UserRecommendScreen
 import com.example.frontend.Routes
+import com.example.frontend.screen.AnalysisDetailScreen
 import com.example.frontend.screen.SettingScreen
 //import com.example.frontend.UsedFridgeScreen
 
@@ -74,8 +75,6 @@ fun FreshCheckApp() {
 
             //소비/낭비 내역 추가
             composable(Routes.HistoryListScreen) {
-                //HistoryListScreen(navController, historyListState)
-                //HistoryListScreen(navController)
             }
 
             //소비/낭비 내역 추가
@@ -86,6 +85,11 @@ fun FreshCheckApp() {
             // 분석화면 추가
             composable(Routes.AnalysisScreen) {
                 AnalysisScreen(navController)
+            }
+
+            // 분석 상세 화면 추가 (category 파라미터 포함)
+            composable("analysis_detail/{category}") {
+                AnalysisDetailScreen(navController)
             }
 
             // 설정 추가

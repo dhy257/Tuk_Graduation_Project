@@ -6,13 +6,18 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -36,135 +41,6 @@ import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 
-//@Composable
-//fun AnalysisScreen(navController: NavController) {
-//    val categoryScores = remember { calculateCategoryScores(fridgeList) }
-//    var selectedCategory by remember { mutableStateOf<String?>(null) }
-//
-//    // 가장 외부 배경색 맞추기 박스
-//    Box(
-//        modifier = Modifier
-//            .fillMaxSize()
-//            .background(color = Color(0xFF90CAF8))
-//    ) {
-//        // 배경 이미지 박스
-//        Box(
-//            modifier = Modifier
-//                .fillMaxSize()
-//                .padding(
-//                    top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding(),
-//                    bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-//                )
-//        ) {
-//            Image(
-//                modifier = Modifier.fillMaxSize(),
-//                painter = painterResource(R.drawable.main_screen),
-//                contentDescription = null,
-//                contentScale = ContentScale.FillBounds
-//            )
-//
-//            // 탑바 추가
-//            DynamicTopBar(navController = navController, currentRoute = "analysisScreen")
-//
-//            // 내용물을 세로로 정렬하기 위한 박스1
-//            Column(
-//                modifier = Modifier.fillMaxSize(),
-//                verticalArrangement = Arrangement.Center,
-//                horizontalAlignment = Alignment.CenterHorizontally
-//            ) {
-//                // 제목 위치 적용
-//                Text(
-//                    text = "소비 점수",
-//                    fontSize = 30.sp,
-//                    fontWeight = FontWeight.Bold,
-//                    color = Color(0xFF1A72D3),
-//                    modifier = Modifier.fillMaxWidth(),
-//                    textAlign = TextAlign.Center
-//                )
-//
-//                // 자연스러운 배치를 위한 박스
-//                Box(
-//                    modifier = Modifier
-//                        .fillMaxSize()
-//                        .padding(16.dp),
-//                    contentAlignment = Alignment.Center
-//                ) {
-//                    // 실제 내용물이 담기는 컬럼
-//                    Column(
-//                        modifier = Modifier
-//                            .fillMaxSize()
-//                            .padding(
-//                                top = WindowInsets.statusBars.asPaddingValues()
-//                                    .calculateTopPadding(),
-//                                bottom = WindowInsets.navigationBars.asPaddingValues()
-//                                    .calculateBottomPadding()
-//                            ),
-//                        horizontalAlignment = Alignment.CenterHorizontally,
-//                        verticalArrangement = Arrangement.Center
-//                    ) {
-//                        LazyColumn() {
-//                            items(categoryScores) { categoryScore ->
-//                                Card(
-//                                    modifier = Modifier
-//                                        .fillMaxWidth()
-//                                        .padding(vertical = 8.dp)
-//                                        .clickable {
-//                                            selectedCategory = categoryScore.category
-//                                        },
-//                                    colors = CardDefaults.cardColors(
-//                                        containerColor = Color(
-//                                            0xFFE3F2FD
-//                                        )
-//                                    )
-//                                ) {
-//                                    Column(
-//                                        modifier = Modifier.padding(16.dp)
-//                                    ) {
-//                                        Text(
-//                                            text = categoryScore.category,
-//                                            fontSize = 20.sp,
-//                                            fontWeight = FontWeight.Bold
-//                                        )
-//                                        Spacer(modifier = Modifier.height(4.dp))
-//                                        Text(text = "총 재료 수: ${categoryScore.totalItems}")
-//                                        Text(text = "소비: ${categoryScore.consumedItems}, 낭비: ${categoryScore.wastedItems}, 신선: ${categoryScore.freshItems}")
-//                                        Text(
-//                                            text = "점수: ${categoryScore.score}점",
-//                                            fontSize = 18.sp,
-//                                            fontWeight = FontWeight.Bold,
-//                                            color = Color(0xFF1E88E5)
-//                                        )
-//                                    }
-//                                }
-//                            }
-//                        }
-//                    }
-//                }
-//            }
-//
-//            // 카테고리 다이얼로그 표시
-//            selectedCategory?.let { category ->
-//                AnalysisDetailDialog(
-//                    category = category,
-//                    ingredientList = fridgeList,
-//                    onDismiss = { selectedCategory = null })
-//            }
-//
-//            // 하단 네비게이션 바 추가
-//            Column(
-//                modifier = Modifier.fillMaxSize(),
-//                verticalArrangement = Arrangement.Bottom
-//            ) {
-//                BottomNavigationBar(
-//                    selectedTab = "Main",
-//                    onTabSelected = { },
-//                    navController = navController
-//                )
-//            }
-//        }
-//    }
-//}
-
 @Composable
 fun AnalysisScreen(navController: NavController) {
 
@@ -176,7 +52,7 @@ fun AnalysisScreen(navController: NavController) {
     var totalScore by remember { mutableStateOf(0.0) }
     var categoryScores by remember { mutableStateOf<Map<String, Double>>(emptyMap()) }
 
-    // 🔄 API 호출: 화면 진입 시 실행
+    // API 호출: 화면 진입 시 실행
     LaunchedEffect(userId) {
         fetchAnalysisSummary(userId) { total, categories ->
             totalScore = total
@@ -250,37 +126,35 @@ fun AnalysisScreen(navController: NavController) {
                                 .padding(16.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            LazyColumn(modifier = Modifier.fillMaxSize()) {
-                                items(categoryScores.entries.toList()) { (category, score) ->
-                                    Card(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(vertical = 8.dp)
-                                            .clickable {
-                                                // 앞으로 상세 화면으로 넘길 로직
-                                                navController.navigate("analysis_detail/$category")
-                                            },
-                                        colors = CardDefaults.cardColors(
-                                            containerColor = Color(0xFFE3F2FD)
-                                        )
-                                    ) {
-                                        Column(modifier = Modifier.padding(16.dp)) {
-                                            Text(
-                                                text = category,
-                                                fontSize = 20.sp,
-                                                fontWeight = FontWeight.Bold
-                                            )
-                                            Spacer(modifier = Modifier.height(4.dp))
-                                            Text(
-                                                text = "점수: $score 점",
-                                                fontSize = 18.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                color = Color(0xFF1E88E5)
-                                            )
-                                        }
+
+                            if (categoryScores.size <= 4) {
+                                LazyColumn(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .padding(horizontal = 16.dp),
+                                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                                    contentPadding = PaddingValues(vertical = 16.dp)
+                                ) {
+                                    items(categoryScores.entries.toList()) { (category, score) ->
+                                        CategoryCard(category, score, navController)
+                                    }
+                                }
+                            } else {
+                                LazyVerticalGrid(
+                                    columns = GridCells.Fixed(2),
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .padding(horizontal = 16.dp),
+                                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                    contentPadding = PaddingValues(vertical = 16.dp)
+                                ) {
+                                    items(categoryScores.entries.toList()) { (category, score) ->
+                                        CategoryCard(category, score, navController)
                                     }
                                 }
                             }
+
                         }
                     }
                 }
@@ -300,6 +174,99 @@ fun AnalysisScreen(navController: NavController) {
         }
     }
 }
+
+@Composable
+fun CategoryCard(category: String, score: Double, navController: NavController) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(80.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(Color(0xFFEAF6FF))
+            .clickable {
+                navController.navigate("analysis_detail/$category")
+            }
+            .padding(12.dp)
+    ) {
+        Column {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = category,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f)
+                )
+                Text(
+                    text = "${score.toInt()}점",
+                    fontSize = 14.sp,
+                    color = getColorForCategory(category),
+                    fontWeight = FontWeight.Bold
+                )
+            }
+            Spacer(modifier = Modifier.height(6.dp))
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(12.dp)
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(Color.LightGray)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(score.toFloat() / 100f)
+                        .fillMaxHeight()
+                        .background(getColorForCategory(category))
+                )
+            }
+        }
+    }
+}
+
+//
+//@Composable
+//fun CategoryCard(category: String, score: Double, navController: NavController) {
+//    Box(
+//        modifier = Modifier
+//            .fillMaxWidth()
+//            .height(50.dp)
+//            .clip(RoundedCornerShape(12.dp))
+//            .background(Color(0xFFE0F2FF))  // 기본 배경
+//            .clickable {
+//                navController.navigate("analysis_detail/$category")
+//            }
+//    ) {
+//        // 점수 비율만큼 배경 채우기
+//        Box(
+//            modifier = Modifier
+//                .fillMaxHeight()
+//                .fillMaxWidth(score.toFloat() / 100f)
+//                .clip(RoundedCornerShape(12.dp))
+//                .background(getColorForCategory(category))
+//        )
+//
+//        // 텍스트 (카테고리명 + 점수)
+//        Row(
+//            modifier = Modifier
+//                .fillMaxSize()
+//                .padding(horizontal = 12.dp),
+//            verticalAlignment = Alignment.CenterVertically
+//        ) {
+//            Text(
+//                text = category,
+//                fontSize = 16.sp,
+//                fontWeight = FontWeight.Bold,
+//                color = Color.Black,
+//                modifier = Modifier.weight(1f)
+//            )
+//            Text(
+//                text = "${score.toInt()}점",
+//                fontSize = 16.sp,
+//                fontWeight = FontWeight.Bold,
+//                color = getColorForCategory(category)
+//            )
+//        }
+//    }
+//}
 
 fun fetchAnalysisSummary(
     userId: Int,
@@ -328,8 +295,40 @@ fun fetchAnalysisSummary(
         })
 }
 
+fun getColorForCategory(category: String): Color {
+    return when (category) {
+        "가공식품" -> Color(0xFFFFC107)
+        "간식" -> Color(0xFF8BC34A)
+        "신선식품" -> Color(0xFF03A9F4)
+        "어패류" -> Color(0xFF00BCD4)
+        "유제품" -> Color(0xFFE91E63)
+        "육류" -> Color(0xFFF44336)
+        "음료" -> Color(0xFF9C27B0)
+        "조미식품" -> Color(0xFF795548)
+        "즉석식품" -> Color(0xFF607D8B)
+        else -> Color.Gray
+    }
+}
+
 @Preview(showBackground = true)
 @Composable
 fun PreviewAnalysisScreen() {
     AnalysisScreen(navController = rememberNavController())
+}
+
+@Preview(showBackground = true)
+@Composable
+fun CategoryCardPreview() {
+    val dummyNavController = rememberNavController()
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xFF90CAF8))
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        CategoryCard(category = "가공식품", score = 50.0, navController = dummyNavController)
+        CategoryCard(category = "어패류", score = 90.0, navController = dummyNavController)
+        CategoryCard(category = "음료", score = 30.0, navController = dummyNavController)
+    }
 }
