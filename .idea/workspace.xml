@@ -5,19 +5,25 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="736a6e5c-f921-4386-9476-0d345b1dfc8f" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/backend/src/main/java/com/graduationwork/back_end/analysis/controller/AnalysisController.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/backend/src/main/java/com/graduationwork/back_end/analysis/dto/AnalysisSummaryResponse.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/backend/src/main/java/com/graduationwork/back_end/analysis/dto/CategoryDetailResponse.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/backend/src/main/java/com/graduationwork/back_end/analysis/service/AnalysisService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/src/main/java/com/graduationwork/back_end/notification/model/NotificationLog.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/src/main/java/com/graduationwork/back_end/notification/model/UserNotification.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/backend/.gitignore" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/build.gradle" beforeDir="false" afterPath="$PROJECT_DIR$/backend/build.gradle" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/graduationwork/back_end/auth/config/SecurityConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/graduationwork/back_end/auth/config/SecurityConfig.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/graduationwork/back_end/receipt/dto/PredictedItemDto.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/graduationwork/back_end/receipt/dto/PredictedItemDto.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/graduationwork/back_end/receipt/dto/ReceiptDto.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/graduationwork/back_end/receipt/dto/ReceiptDto.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/graduationwork/back_end/receipt/model/Receipt.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/graduationwork/back_end/receipt/model/Receipt.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/graduationwork/back_end/receipt/repository/UsedRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/graduationwork/back_end/receipt/repository/UsedRepository.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/graduationwork/back_end/receipt/repository/WastedRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/graduationwork/back_end/receipt/repository/WastedRepository.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/graduationwork/back_end/receipt/service/ReceiptService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/graduationwork/back_end/receipt/service/ReceiptService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/graduationwork/back_end/notification/NotificationCandidate.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/graduationwork/back_end/notification/NotificationCandidate.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/graduationwork/back_end/notification/controller/NotificationSettingsController.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/graduationwork/back_end/notification/controller/NotificationSettingsController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/graduationwork/back_end/notification/dto/NotificationSettingsRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/graduationwork/back_end/notification/dto/NotificationSettingsRequest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/graduationwork/back_end/notification/entity/NotificationLog.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/graduationwork/back_end/notification/entity/UserNotification.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/graduationwork/back_end/notification/repository/NotificationLogRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/graduationwork/back_end/notification/repository/NotificationLogRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/graduationwork/back_end/notification/repository/NotificationSettingsRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/graduationwork/back_end/notification/repository/NotificationSettingsRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/graduationwork/back_end/notification/service/NotificationService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/graduationwork/back_end/notification/service/NotificationService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/graduationwork/back_end/notification/service/NotificationSettingsService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/graduationwork/back_end/notification/service/NotificationSettingsService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/graduationwork/back_end/notification/service/PushNotificationService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/graduationwork/back_end/notification/service/PushNotificationService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/app/build.gradle.kts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/app/build.gradle.kts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/build.gradle.kts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/build.gradle.kts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/settings.gradle.kts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/settings.gradle.kts" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -46,6 +52,11 @@
                 <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
                 <item name="back-end" type="f1a62948:ProjectNode" />
               </path>
+              <path>
+                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
+                <item name="back-end" type="f1a62948:ProjectNode" />
+                <item name="Dependencies" type="6de06a37:ExternalSystemViewDefaultContributor$MyDependenciesNode" />
+              </path>
             </expand>
             <select />
           </tree_state>
@@ -56,7 +67,9 @@
   <component name="FileTemplateManagerImpl">
     <option name="RECENT_TEMPLATES">
       <list>
+        <option value="Kotlin Class" />
         <option value="Class" />
+        <option value="package.json" />
       </list>
     </option>
   </component>
@@ -103,11 +116,12 @@
     &quot;RunOnceActivity.OpenProjectViewOnStart&quot;: &quot;true&quot;,
     &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
     &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;Shell Script.gradlew.executor&quot;: &quot;Run&quot;,
     &quot;Spring Boot.BackEndApplication.executor&quot;: &quot;Run&quot;,
     &quot;android.gradle.sync.needed&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;feature/#42&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;feature/#44&quot;,
     &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
-    &quot;last_opened_file_path&quot;: &quot;/Users/chaeyeongjin/Desktop/youngjin/project/project&quot;,
+    &quot;last_opened_file_path&quot;: &quot;/Users/chaeyeongjin/Desktop/youngjin/project/project/frontend/app&quot;,
     &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
     &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
     &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
@@ -118,7 +132,11 @@
   }
 }</component>
   <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/frontend/app" />
+    </key>
     <key name="MoveFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/backend/src/main/resources" />
       <recent name="$PROJECT_DIR$/flask-api/model" />
     </key>
   </component>
@@ -303,6 +321,21 @@
       <option name="INPUT_FILE" value="" />
       <method v="2" />
     </configuration>
+    <configuration name="gradlew" type="ShConfigurationType" temporary="true">
+      <option name="SCRIPT_TEXT" value="" />
+      <option name="INDEPENDENT_SCRIPT_PATH" value="true" />
+      <option name="SCRIPT_PATH" value="$PROJECT_DIR$/backend/gradlew" />
+      <option name="SCRIPT_OPTIONS" value="" />
+      <option name="INDEPENDENT_SCRIPT_WORKING_DIRECTORY" value="true" />
+      <option name="SCRIPT_WORKING_DIRECTORY" value="$PROJECT_DIR$/backend" />
+      <option name="INDEPENDENT_INTERPRETER_PATH" value="true" />
+      <option name="INTERPRETER_PATH" value="/bin/sh" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="EXECUTE_IN_TERMINAL" value="true" />
+      <option name="EXECUTE_SCRIPT_FILE" value="true" />
+      <envs />
+      <method v="2" />
+    </configuration>
     <configuration name="BackEndApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
       <option name="FRAME_DEACTIVATION_UPDATE_POLICY" value="UpdateClassesAndResources" />
       <module name="back-end.main" />
@@ -313,6 +346,7 @@
     </configuration>
     <recent_temporary>
       <list>
+        <item itemvalue="Shell Script.gradlew" />
         <item itemvalue="Python.app" />
       </list>
     </recent_temporary>
@@ -337,6 +371,12 @@
       <workItem from="1742387793743" duration="645000" />
       <workItem from="1742794436388" duration="14038000" />
       <workItem from="1742894736118" duration="1193000" />
+      <workItem from="1742900087270" duration="12663000" />
+      <workItem from="1743501856776" duration="2220000" />
+      <workItem from="1743591200450" duration="256000" />
+      <workItem from="1743591469160" duration="4784000" />
+      <workItem from="1744002947240" duration="617000" />
+      <workItem from="1744592029359" duration="2803000" />
     </task>
     <servers />
   </component>

@@ -43,3 +43,5 @@ application.yml
 
 # Docker
 docker-compose.override.yml
+# firebase
+serviceAccountKey.json

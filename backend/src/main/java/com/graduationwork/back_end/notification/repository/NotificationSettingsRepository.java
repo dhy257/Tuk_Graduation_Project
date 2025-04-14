@@ -1,8 +1,9 @@
 package com.graduationwork.back_end.notification.repository;
 
-import com.graduationwork.back_end.notification.entity.UserNotification;
+import com.graduationwork.back_end.notification.model.UserNotification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
+
 import java.util.Optional;
 
 @Repository

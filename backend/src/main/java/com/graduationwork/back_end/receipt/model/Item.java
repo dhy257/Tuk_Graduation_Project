@@ -3,6 +3,8 @@ package com.graduationwork.back_end.receipt.model;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.graduationwork.back_end.user.User;
 import jakarta.persistence.*;
+import org.hibernate.annotations.CreationTimestamp;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -40,8 +42,9 @@ public class Item {
     @Column(nullable = false)
     private ItemStatus status = ItemStatus.보관중;
 
-    @Column(name = "created_at", nullable = false, updatable = false)
-    private LocalDateTime createdAt = LocalDateTime.now();
+    @Column(updatable = false)
+    @CreationTimestamp
+    private LocalDateTime createdAt;
 
     // Getters & Setters
     public Long getId() {
