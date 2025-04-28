@@ -1,0 +1,91 @@
+Index: backend/src/main/java/com/graduationwork/back_end/UserService.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package com.graduationwork.back_end;\r\n\r\nimport org.springframework.beans.factory.annotation.Autowired;\r\nimport org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;\r\nimport org.springframework.stereotype.Service;\r\n\r\n@Service\r\npublic class UserService {\r\n    @Autowired\r\n    private UserRepository userRepository;\r\n\r\n    // 회원가입\r\n    public void registerUser(String username, String email, String password) {\r\n\r\n        // 비밀번호 암호화\r\n        BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();\r\n        String encodedPassword = passwordEncoder.encode(password);\r\n\r\n        User user = new User();\r\n        user.setUsername(username);\r\n        user.setEmail(email);\r\n        user.setPassword(encodedPassword); // 암호화된 비밀번호\r\n\r\n        // created_at ???\r\n\r\n        // DB에 저장\r\n        userRepository.save(user);\r\n    }\r\n\r\n    // 로그인\r\n    public User authenticate(String email, String password) {\r\n        User user = userRepository.findByEmail(email).orElseThrow(() -> new RuntimeException(\"user를 찾을 수 없음\"));\r\n\r\n        // 암호화된 비밀번호와 비교\r\n        BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();\r\n        if (!passwordEncoder.matches(password, user.getPassword())) {\r\n            throw new RuntimeException(\"유효하지 않은 비밀번호\");\r\n        }\r\n\r\n        return user;  // -> 로그인 성공\r\n    }\r\n\r\n}\r\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/backend/src/main/java/com/graduationwork/back_end/UserService.java b/backend/src/main/java/com/graduationwork/back_end/UserService.java
+--- a/backend/src/main/java/com/graduationwork/back_end/UserService.java	(revision 68fa48c0f873ceee6a459322c0f65aa7e0921de8)
++++ b/backend/src/main/java/com/graduationwork/back_end/UserService.java	(date 1740237217994)
+@@ -40,4 +40,4 @@
+         return user;  // -> 로그인 성공
+     }
+ 
+-}
++}
+\ No newline at end of file
+Index: backend/src/main/java/com/graduationwork/back_end/SecurityConfig.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package com.graduationwork.back_end;\r\n\r\nimport org.springframework.context.annotation.Bean;\r\nimport org.springframework.context.annotation.Configuration;\r\nimport org.springframework.security.config.annotation.web.builders.HttpSecurity;\r\nimport org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;\r\nimport org.springframework.security.web.SecurityFilterChain;\r\n\r\n@Configuration\r\npublic class SecurityConfig {\r\n\r\n    @Bean\r\n    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {\r\n        http\r\n                .csrf(AbstractHttpConfigurer::disable)\r\n                .authorizeHttpRequests(auth -> auth\r\n                        .requestMatchers(\"/api/user/register\", \"/api/user/login\", \"api/user/logout\").permitAll()\r\n                        .anyRequest().authenticated() // 로그인, 회원가입, 로그아웃을 제외한 요청은 인증 필요\r\n                );\r\n        return http.build();\r\n    }\r\n\r\n}\r\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/backend/src/main/java/com/graduationwork/back_end/SecurityConfig.java b/backend/src/main/java/com/graduationwork/back_end/SecurityConfig.java
+--- a/backend/src/main/java/com/graduationwork/back_end/SecurityConfig.java	(revision 68fa48c0f873ceee6a459322c0f65aa7e0921de8)
++++ b/backend/src/main/java/com/graduationwork/back_end/SecurityConfig.java	(date 1740238177606)
+@@ -12,12 +12,19 @@
+     @Bean
+     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+         http
+-                .csrf(AbstractHttpConfigurer::disable)
++                .csrf(AbstractHttpConfigurer::disable) // CSRF 비활성화
+                 .authorizeHttpRequests(auth -> auth
+-                        .requestMatchers("/api/user/register", "/api/user/login", "api/user/logout").permitAll()
+-                        .anyRequest().authenticated() // 로그인, 회원가입, 로그아웃을 제외한 요청은 인증 필요
++                        .requestMatchers(
++                                "/api/user/register",
++                                "/api/user/login",
++                                "/api/user/logout",
++                                "/predict",
++                                "/api/recommend/**",
++                                "/receipt/**",  // ✅ `/receipt/upload` 허용
++                                "/item/**"// ✅ `/item/save` 허용
++                        ).permitAll()
++                        .anyRequest().authenticated() // 나머지는 인증 필요
+                 );
+         return http.build();
+     }
+-
+-}
++}
+\ No newline at end of file
+Index: backend/build.gradle
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>plugins {\r\n\tid 'java'\r\n\tid 'org.springframework.boot' version '3.4.1'\r\n\tid 'io.spring.dependency-management' version '1.1.7'\r\n}\r\n\r\ngroup = 'com.graduationwork'\r\nversion = '0.0.1-SNAPSHOT'\r\n\r\njava {\r\n\ttoolchain {\r\n\t\tlanguageVersion = JavaLanguageVersion.of(17)\r\n\t}\r\n}\r\n\r\nconfigurations {\r\n\tcompileOnly {\r\n\t\textendsFrom annotationProcessor\r\n\t}\r\n}\r\n\r\nrepositories {\r\n\tmavenCentral()\r\n\tmaven { url 'https://repo.spring.io/milestone' }\r\n}\r\n\r\next {\r\n\tset('springAiVersion', \"1.0.0-M4\")\r\n}\r\n\r\ndependencies {\r\n\timplementation 'org.springframework.boot:spring-boot-starter-data-jpa'\r\n\timplementation 'org.springframework.boot:spring-boot-starter-security'\r\n\timplementation 'org.springframework.boot:spring-boot-starter-web'\r\n\timplementation 'io.github.cdimascio:dotenv-java:3.0.0'\r\n\timplementation 'mysql:mysql-connector-java:8.0.26'  // 최신 버전으로 업데이트\r\n\r\n\tcompileOnly 'org.projectlombok:lombok'\r\n\tdevelopmentOnly 'org.springframework.boot:spring-boot-devtools'\r\n\truntimeOnly 'com.mysql:mysql-connector-java'\r\n\tannotationProcessor 'org.projectlombok:lombok'\r\n\ttestImplementation 'org.springframework.boot:spring-boot-starter-test'\r\n\ttestImplementation 'org.springframework.security:spring-security-test'\r\n\ttestRuntimeOnly 'org.junit.platform:junit-platform-launcher'\r\n\r\n}\r\n\r\n\r\ntasks.named('test') {\r\n\tuseJUnitPlatform()\r\n}\r\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/backend/build.gradle b/backend/build.gradle
+--- a/backend/build.gradle	(revision 68fa48c0f873ceee6a459322c0f65aa7e0921de8)
++++ b/backend/build.gradle	(date 1740229453356)
+@@ -35,6 +35,10 @@
+ 	implementation 'io.github.cdimascio:dotenv-java:3.0.0'
+ 	implementation 'mysql:mysql-connector-java:8.0.26'  // 최신 버전으로 업데이트
+ 
++    implementation 'io.jsonwebtoken:jjwt-api:0.11.5'
++    runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.11.5'
++    runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.11.5' // JSON 처리 라이브러리
++
+ 	compileOnly 'org.projectlombok:lombok'
+ 	developmentOnly 'org.springframework.boot:spring-boot-devtools'
+ 	runtimeOnly 'com.mysql:mysql-connector-java'
+Index: backend/src/main/java/com/graduationwork/back_end/AuthController.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package com.graduationwork.back_end;\r\n\r\nimport org.springframework.beans.factory.annotation.Autowired;\r\nimport org.springframework.http.ResponseEntity;\r\nimport org.springframework.web.bind.annotation.PostMapping;\r\nimport org.springframework.web.bind.annotation.RequestBody;\r\nimport org.springframework.web.bind.annotation.RequestMapping;\r\nimport org.springframework.web.bind.annotation.RestController;\r\nimport jakarta.servlet.http.HttpServletRequest;\r\nimport jakarta.servlet.http.HttpSession;\r\n\r\n@RestController\r\n@RequestMapping(\"/api/user\")\r\npublic class AuthController {\r\n\r\n    @Autowired\r\n    private UserService userService;\r\n\r\n    // 회원가입\r\n    @PostMapping(\"/register\")\r\n    public ResponseEntity<String> signup(@RequestBody User user) {\r\n        userService.registerUser(user.getUsername(), user.getEmail(), user.getPassword());\r\n        return ResponseEntity.ok(\"회원가입 성공\");\r\n    }\r\n\r\n    // 로그인\r\n    @PostMapping(\"/login\")\r\n    public ResponseEntity<String> login(@RequestBody User user) {\r\n        userService.authenticate(user.getEmail(), user.getPassword());\r\n        return ResponseEntity.ok(\"로그인 성공\");\r\n    }\r\n\r\n    // 로그아웃\r\n    @PostMapping(\"/logout\")\r\n    public ResponseEntity<String> logout(HttpServletRequest request) {\r\n        HttpSession session = request.getSession(false); // 기존 세션 가져오기 (없으면 null 반환)\r\n\r\n        if (session != null) {\r\n            session.invalidate(); // 세션 무효화 (로그아웃 처리)\r\n            return ResponseEntity.ok(\"✅ 로그아웃 성공!\");\r\n        } else {\r\n            return ResponseEntity.badRequest().body(\"❌ 현재 로그인된 세션이 없습니다.\");\r\n        }\r\n    }\r\n}\r\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/backend/src/main/java/com/graduationwork/back_end/AuthController.java b/backend/src/main/java/com/graduationwork/back_end/AuthController.java
+--- a/backend/src/main/java/com/graduationwork/back_end/AuthController.java	(revision 68fa48c0f873ceee6a459322c0f65aa7e0921de8)
++++ b/backend/src/main/java/com/graduationwork/back_end/AuthController.java	(date 1740237230607)
+@@ -42,4 +42,4 @@
+             return ResponseEntity.badRequest().body("❌ 현재 로그인된 세션이 없습니다.");
+         }
+     }
+-}
++}
+\ No newline at end of file

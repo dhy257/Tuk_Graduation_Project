@@ -4,10 +4,11 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="736a6e5c-f921-4386-9476-0d345b1dfc8f" name="Changes" comment="">
+    <list default="true" id="736a6e5c-f921-4386-9476-0d345b1dfc8f" name="Changes" comment="fix : 트렌드 기반 추천 방식 수정">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/graduationwork/back_end/auth/controller/AuthController.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/graduationwork/back_end/auth/controller/AuthController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/graduationwork/back_end/recommendation/controller/RecommendationController.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/graduationwork/back_end/recommendation/controller/RecommendationController.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/graduationwork/back_end/recommendation/repository/RecommendationRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/graduationwork/back_end/recommendation/repository/RecommendationRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/graduationwork/back_end/recommendation/service/RecommendationService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/graduationwork/back_end/recommendation/service/RecommendationService.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/flask-api/recommend.py" beforeDir="false" afterPath="$PROJECT_DIR$/flask-api/recommend.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -60,7 +61,7 @@
   <component name="Git.Settings">
     <option name="RECENT_BRANCH_BY_REPOSITORY">
       <map>
-        <entry key="$PROJECT_DIR$" value="develop" />
+        <entry key="$PROJECT_DIR$" value="feature/#51" />
       </map>
     </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
@@ -103,7 +104,7 @@
     "Shell Script.gradlew.executor": "Run",
     "Spring Boot.BackEndApplication.executor": "Run",
     "android.gradle.sync.needed": "true",
-    "git-widget-placeholder": "feature/#51",
+    "git-widget-placeholder": "feature/#53",
     "kotlin-language-version-configured": "true",
     "last_opened_file_path": "/Users/chaeyeongjin/Desktop/youngjin/project/project/frontend/app",
     "node.js.detected.package.eslint": "true",
@@ -362,7 +363,18 @@
       <workItem from="1743591469160" duration="4784000" />
       <workItem from="1744002947240" duration="617000" />
       <workItem from="1744592029359" duration="2803000" />
+      <workItem from="1744883485029" duration="604000" />
+      <workItem from="1744968115184" duration="3969000" />
     </task>
+    <task id="LOCAL-00001" summary="fix : 트렌드 기반 추천 방식 수정">
+      <option name="closed" value="true" />
+      <created>1744713952284</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1744713952285</updated>
+    </task>
+    <option name="localTasksCounter" value="2" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -378,5 +390,9 @@
         </entry>
       </map>
     </option>
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="fix : 트렌드 기반 추천 방식 수정" />
+    <option name="LAST_COMMIT_MESSAGE" value="fix : 트렌드 기반 추천 방식 수정" />
   </component>
 </project>

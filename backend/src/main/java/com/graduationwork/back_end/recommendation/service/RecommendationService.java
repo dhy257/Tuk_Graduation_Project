@@ -15,10 +15,10 @@ public class RecommendationService {
     }
 
     // 모든 사용자의 사용한 식재료 데이터를 반환 (Flask 학습용)
-    public List<Map<String, Object>> getAllUsedData() {
-        List<Map<String, Object>> usedData = recommendationRepository.findAllUsedData();
-        System.out.println("✅ [Spring] Flask 서버로 전달할 사용한 식재료 데이터: " + usedData);
-        return usedData;
+    public List<Map<String, Object>> getAllItemData() {
+        List<Map<String, Object>> itemData = recommendationRepository.findAllItemData();
+        System.out.println("✅ [Spring] Flask 서버로 전달할 사용한 식재료 데이터: " + itemData);
+        return itemData;
     }
 
     // 모든 사용자의 버린 식재료 데이터를 반환 (Flask 학습용)

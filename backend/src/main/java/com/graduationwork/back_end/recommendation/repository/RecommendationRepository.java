@@ -15,11 +15,11 @@ public class RecommendationRepository {
     }
 
     // 모든 사용자의 사용한 식재료 데이터 조회 (Flask 학습용)
-    public List<Map<String, Object>> findAllUsedData() {
-        String sql = "SELECT user_id, ingredient_name, used_at FROM used";
-        List<Map<String, Object>> usedData = jdbcTemplate.queryForList(sql);
-        System.out.println("📌 [Spring] DB에서 사용한 식재료 데이터 조회: " + usedData);
-        return usedData;
+    public List<Map<String, Object>> findAllItemData() {
+        String sql = "SELECT user_id, name, created_at FROM item";
+        List<Map<String, Object>> itemData = jdbcTemplate.queryForList(sql);
+        System.out.println("📌 [Spring] DB에서 사용한 식재료 데이터 조회: " + itemData);
+        return itemData;
     }
 
     // 모든 사용자의 버린 식재료 데이터 조회 (Flask 학습용)
