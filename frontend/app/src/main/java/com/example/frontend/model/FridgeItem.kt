@@ -6,5 +6,6 @@ data class FridgeItem(
     val category: String,
     val expirationDate: String,
     var status: String,
-    val userId: Int
+    val userId: Int,
+    val createdAt: String
 )
