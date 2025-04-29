@@ -25,7 +25,8 @@ import java.time.temporal.ChronoUnit
 @Composable
 fun ShowFridgeItem(
     item: FridgeItem,
-    onStateChange: (FridgeItem) -> Unit
+    onStateChange: (FridgeItem) -> Unit,
+    showCreatedAt: Boolean
 ) {
     val dDay = ChronoUnit.DAYS.between(LocalDate.now(), LocalDate.parse(item.expirationDate)).toInt()
 
@@ -41,6 +42,10 @@ fun ShowFridgeItem(
         dDay in 1..3 -> Color(0xFFFFA000)
         else -> Color(0xFF388E3C)
     }
+
+    val today = LocalDate.now()
+    val createdAtDate = LocalDate.parse(item.createdAt.substring(0, 10))
+    val daysSinceAdded = ChronoUnit.DAYS.between(createdAtDate, today).toInt()
 
     Card(
         modifier = Modifier
@@ -78,8 +83,28 @@ fun ShowFridgeItem(
                     .background(dDayColor, RoundedCornerShape(4.dp))
                     .padding(horizontal = 6.dp, vertical = 2.dp)
             ) {
+//                Text(
+//                    text = "D-$dDay",
+//                    fontSize = 10.sp,
+//                    color = Color.White
+//                )
+
+//                Text(
+//                    text = if (showCreatedAt) {
+//                        item.createdAt.substring(0, 10) // createdAt(yyyy-MM-dd)만 잘라서
+//                    } else {
+//                        "D-$dDay"
+//                    },
+//                    fontSize = 10.sp,
+//                    color = Color.White
+//                )
+
                 Text(
-                    text = "D-$dDay",
+                    text = if (showCreatedAt) {
+                        if (daysSinceAdded == 0) "오늘" else "+${daysSinceAdded}일"
+                    } else {
+                        "D-$dDay"
+                    },
                     fontSize = 10.sp,
                     color = Color.White
                 )
