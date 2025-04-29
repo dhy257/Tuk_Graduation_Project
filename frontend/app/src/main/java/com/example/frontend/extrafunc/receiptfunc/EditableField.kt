@@ -33,7 +33,7 @@ fun EditableField(
             onValueChange = { onUpdateItem(index, it) },
             singleLine = true,
             modifier = Modifier
-                .fillMaxWidth(0.3f),
+                .fillMaxWidth(),
             keyboardOptions = KeyboardOptions.Default.copy(
                 imeAction = ImeAction.Done
             ),
@@ -59,7 +59,7 @@ fun EditableField(
             text = value,
             fontSize = 16.sp,
             modifier = Modifier
-                .fillMaxWidth(0.3f)
+                .fillMaxWidth()
                 .clickable { isEditing = true }
         )
     }

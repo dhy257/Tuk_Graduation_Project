@@ -38,7 +38,7 @@ fun UserRecommendScreen(navController: NavController) {
     val wastedItems = remember { mutableStateListOf<String>() }
     val purchasedItems = remember { mutableStateListOf<String>() }
 
-    // 🚀 서버에서 추천 정보 불러오기
+    // 서버에서 추천 정보 불러오기
     LaunchedEffect(userId) {
         if (userId != -1) {
             RetrofitClient.instance.getRecommendedItems(userId)
@@ -83,82 +83,142 @@ fun UserRecommendScreen(navController: NavController) {
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize().background(color = Color(0xFF90CAF8))) {
-        Image(
-            modifier = Modifier.fillMaxSize(),
-            painter = painterResource(R.drawable.main_screen),
-            contentDescription = null,
-            contentScale = ContentScale.FillBounds
-        )
-
-        DynamicTopBar(navController = navController, currentRoute = "userRecommendScreen")
-
-        Column(
+    // 가장 외부 배경색 맞추기 박스
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(color = Color(0xFF90CAF8))
+    ) {
+        // 배경 이미지 박스
+        Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding(),
-                    bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
+                .padding(
+                    top = WindowInsets.statusBars.asPaddingValues()
+                        .calculateTopPadding(), // 상단바만큼 패딩
+                    bottom = WindowInsets.navigationBars.asPaddingValues()
+                        .calculateBottomPadding() // 하단바만큼 패딩
+                )
         ) {
-            Text(
-                text = "추천 시스템",
-                fontSize = 30.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color(0xFF1A72D3),
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth()
+            // 배경 이미지 (꽉 채우기)
+            Image(
+                modifier = Modifier.fillMaxSize(),
+                painter = painterResource(R.drawable.main_screen),
+                contentDescription = null,
+                contentScale = ContentScale.FillBounds
             )
 
-            Spacer(modifier = Modifier.height(24.dp))
+            // 탑바 추가
+            DynamicTopBar(navController = navController, currentRoute = "userRecommendScreen")
 
-            Text(
-                text = "나와 비슷한 사용자의 소비 패턴",
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color(0xFF1A72D3),
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth()
-            )
+            // 내용물을 세로로 정렬하기 위한 박스1
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                //제목 위치
+                Text(
+                    text = "제목",
+                    fontSize = 30.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFF1A72D3),
+                    modifier = Modifier
+                        .fillMaxWidth(),
+                    textAlign = TextAlign.Center
+                )
 
-            Spacer(modifier = Modifier.height(16.dp))
+                // 자연스러움을 위한 박스
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(16.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    // 실제 내용물이 담기는 컬럼
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(
+                                top = WindowInsets.statusBars.asPaddingValues()
+                                    .calculateTopPadding(),
+                                bottom = WindowInsets.navigationBars.asPaddingValues()
+                                    .calculateBottomPadding()
+                            ),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center // 세로 중앙
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding(),
+                                    bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()),
+                            verticalArrangement = Arrangement.Center,
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text(
+                                text = "추천 시스템",
+                                fontSize = 30.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFF1A72D3),
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.fillMaxWidth()
+                            )
 
-            Text(
-                text = "❌ 많이 버린 식재료",
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color(0xFF3FA4F4)
-            )
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                wastedItems.forEachIndexed { index, item ->
-                    Text(text = "${index + 1}. $item", fontSize = 16.sp)
+                            Spacer(modifier = Modifier.height(24.dp))
+
+                            Text(
+                                text = "나와 비슷한 사용자의 소비 패턴",
+                                fontSize = 22.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFF1A72D3),
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+
+                            Spacer(modifier = Modifier.height(16.dp))
+
+                            Text(
+                                text = "❌ 많이 버린 식재료",
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFF3FA4F4)
+                            )
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                wastedItems.forEachIndexed { index, item ->
+                                    Text(text = "${index + 1}. $item", fontSize = 16.sp)
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.height(24.dp))
+
+                            Text(
+                                text = "🛒 많이 구매한 식재료",
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFF3FA4F4)
+                            )
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                purchasedItems.forEachIndexed { index, item ->
+                                    Text(text = "${index + 1}. $item", fontSize = 16.sp)
+                                }
+                            }
+                        }
+                    }
                 }
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
-
-            Text(
-                text = "🛒 많이 구매한 식재료",
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color(0xFF3FA4F4)
-            )
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                purchasedItems.forEachIndexed { index, item ->
-                    Text(text = "${index + 1}. $item", fontSize = 16.sp)
-                }
+            // 하단 바 추가
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.Bottom
+            ) {
+                BottomNavigationBar(
+                    selectedTab = "Main",
+                    onTabSelected = { },
+                    navController = navController
+                )
             }
-        }
-
-        Column(
-            modifier = Modifier.fillMaxSize(),
-            verticalArrangement = Arrangement.Bottom
-        ) {
-            BottomNavigationBar(
-                selectedTab = "Main",
-                onTabSelected = { },
-                navController = navController
-            )
         }
     }
 }
