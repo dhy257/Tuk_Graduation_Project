@@ -7,6 +7,8 @@ import com.example.frontend.model.CartItem
 import com.example.frontend.model.DirectAddRequest
 import com.example.frontend.model.FridgeItem
 import com.example.frontend.model.LoginRequest
+import com.example.frontend.model.RecommendedIngredientsResponse
+import com.example.frontend.model.RecommendedWastedIngredientsResponse
 import com.example.frontend.model.RegisterRequest
 import com.example.frontend.model.SaveReceiptRequest
 import okhttp3.MultipartBody
@@ -86,5 +88,18 @@ interface ApiService {
         @Query("user_id") userId: Int,
         @Query("category") categoryName: String //
     ): Call<AnalysisCategoryDetailResponse>
+
+
+    // 추천 시스템 아이템(사용)
+    @GET("/api/recommend/item/{userId}")
+    fun getRecommendedItems(
+        @Path("userId") userId: Int
+    ): Call<RecommendedIngredientsResponse>
+
+    // 추천 시스템 아이템(낭비)
+    @GET("/api/recommend/wasted/{userId}")
+    fun getRecommendedWastedItems(
+        @Path("userId") userId: Int
+    ): Call<RecommendedWastedIngredientsResponse>
 
 }
