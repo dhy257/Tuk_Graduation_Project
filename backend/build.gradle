@@ -39,7 +39,7 @@ dependencies {
 	implementation 'io.github.cdimascio:dotenv-java:3.0.0'
 
 	// ✅ MySQL connector (하나만, 최신 버전으로)
-	runtimeOnly 'mysql:mysql-connector-java:8.0.33'
+	implementation 'mysql:mysql-connector-java:8.0.33'
 
 	// Firebase
 	implementation "com.google.firebase:firebase-admin:9.2.0"
