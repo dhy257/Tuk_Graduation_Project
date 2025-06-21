@@ -27,7 +27,8 @@ public class SecurityConfig {
                                 "/notification/**",   // HEAD에서 추가
                                 "/recommend/**",// develop에서 추가
                                 "/analysis/**",
-                                "/api/notifications/settings/**"
+                                "/api/notifications/settings/**",
+                                "/api/trend/**"
                         ).permitAll()
                         .anyRequest().authenticated() // 그 외 나머지는 인증 필요
                 )
