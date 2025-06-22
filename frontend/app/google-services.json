@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1043163459670",
+    "project_id": "graduation-alarm-test",
+    "storage_bucket": "graduation-alarm-test.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1043163459670:android:ca0f7b72b27139aa898bf7",
+        "android_client_info": {
+          "package_name": "com.example.frontend"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAz__iR8qDGy1BtCvZ6c_zaHK1QkB87t6A"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
