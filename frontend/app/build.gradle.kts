@@ -3,6 +3,8 @@ plugins {
     alias(libs.plugins.kotlin.android)
     // Kotlin serialization plugin for type safe routes and navigation arguments
     kotlin("plugin.serialization") version "2.0.21"
+
+    id("com.google.gms.google-services")
 }
 
 android {
@@ -61,6 +63,9 @@ dependencies {
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
+    implementation(libs.firebase.messaging.ktx)
+    implementation(libs.androidx.espresso.core)
+    implementation(libs.play.services.basement)
 
 
     val nav_version = "2.8.6"
@@ -86,6 +91,9 @@ dependencies {
     // If you want to additionally use the CameraX Extensions library
     implementation("androidx.camera:camera-extensions:${camerax_version}")
 
+    //scan
+    implementation("io.coil-kt:coil-compose:2.4.0")
+
     //retrofit
     implementation("com.squareup.retrofit2:retrofit:2.9.0") // Retrofit
     implementation("com.squareup.retrofit2:converter-gson:2.9.0") // Gson 컨버터
@@ -98,6 +106,8 @@ dependencies {
 //    implementation ("com.google.mlkit:text-recognition-korean:16.0.0")
 //    implementation ("com.google.mlkit:text-recognition:16.0.0")
 //    implementation ("com.google.mlkit:text-recognition-korean:16.0.0")
+
+    implementation(platform("com.google.firebase:firebase-bom:33.13.0"))
 
 
     testImplementation(libs.junit)
