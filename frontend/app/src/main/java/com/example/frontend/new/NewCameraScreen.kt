@@ -44,7 +44,7 @@ import com.example.frontend.Routes
 import com.example.frontend.api.RetrofitClient
 import com.example.frontend.extrafunc.camerafunc.uploadImageToServer
 import com.example.frontend.pretendard
-import com.example.frontend.utils.SecurePreferences
+import com.example.frontend.util.SecurePreferences
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.toRequestBody

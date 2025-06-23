@@ -25,5 +25,12 @@ object Routes {
     var NewCameraScreen = "NewCameraScreen"
     var NewReceiptScreen = "NewReceiptScreen"
     var NewFridgeScreen = "NewFridgeScreen"
+    var NewRecommendScreen = "NewRecommendScreen"
+    var NewSettingScreen = "NewSettingScreen"
+    var NewWastedAnalysisScreen = "NewWastedAnalysisScreen"
+    var NewPurchasedAnalysisScreen = "NewPurchasedAnalysisScreen"
+    var NewScoreScreen = "NewScoreScreen"
+    var NewDetailScreen = "NewDetailScreen"
+    var NewCalendarScreen = "NewCalendarScreen"
 
 }

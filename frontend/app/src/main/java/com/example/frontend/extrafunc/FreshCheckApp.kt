@@ -16,14 +16,20 @@ import com.example.frontend.screen.ReciptScreen
 import com.example.frontend.screen.RegisterScreen
 import com.example.frontend.screen.UserRecommendScreen
 import com.example.frontend.Routes
-import com.example.frontend.Routes.NewFridgeScreen
+import com.example.frontend.new.NewCalendarScreen
 import com.example.frontend.new.NewCameraScreen
+import com.example.frontend.new.NewDetailScreen
 import com.example.frontend.new.NewFridgeScreen
 import com.example.frontend.new.NewIngredientScreen
 import com.example.frontend.new.NewLoginScreen
 import com.example.frontend.new.NewMainScreen
+import com.example.frontend.new.NewPurchasedAnalysisScreen
 import com.example.frontend.new.NewReceiptScreen
+import com.example.frontend.new.NewRecommendScreen
 import com.example.frontend.new.NewRegisterScreen
+import com.example.frontend.new.NewScoreScreen
+import com.example.frontend.new.NewSettingScreen
+import com.example.frontend.new.NewWastedAnalysisScreen
 import com.example.frontend.screen.AnalysisDetailScreen
 import com.example.frontend.screen.SettingScreen
 //import com.example.frontend.UsedFridgeScreen
@@ -140,6 +146,37 @@ fun FreshCheckApp() {
                 NewFridgeScreen(navController)
             }
 
+            composable(Routes.NewRecommendScreen) {
+                NewRecommendScreen(navController)
+            }
+
+            composable(Routes.NewSettingScreen) {
+                NewSettingScreen(navController)
+            }
+
+            composable(Routes.NewWastedAnalysisScreen) {
+                NewWastedAnalysisScreen(navController)
+            }
+
+            composable(Routes.NewPurchasedAnalysisScreen) {
+                NewPurchasedAnalysisScreen(navController)
+            }
+
+            composable(Routes.NewScoreScreen) {
+                NewScoreScreen(navController)
+            }
+
+            composable(Routes.NewDetailScreen) {
+                NewDetailScreen(navController)
+            }
+
+            composable("NewDetailScreen/{category}") {
+                NewDetailScreen(navController)
+            }
+
+            composable(Routes.NewCalendarScreen) {
+                NewCalendarScreen(navController)
+            }
 
         })
 }

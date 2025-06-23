@@ -27,7 +27,7 @@ import com.example.frontend.screen.clearCart
 import com.example.frontend.screen.fetchCartItems
 import com.example.frontend.screen.sendCartAddRequest
 import com.example.frontend.screen.sendDirectAddRequest
-import com.example.frontend.utils.SecurePreferences
+import com.example.frontend.util.SecurePreferences
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId

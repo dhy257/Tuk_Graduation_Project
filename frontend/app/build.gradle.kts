@@ -94,6 +94,11 @@ dependencies {
     //scan
     implementation("io.coil-kt:coil-compose:2.4.0")
 
+    //그래프
+    implementation ("com.patrykandpatrick.vico:core:1.6.4")
+    implementation ("com.patrykandpatrick.vico:compose:1.6.4")
+    implementation ("com.patrykandpatrick.vico:compose-m3:1.6.4")
+
     //retrofit
     implementation("com.squareup.retrofit2:retrofit:2.9.0") // Retrofit
     implementation("com.squareup.retrofit2:converter-gson:2.9.0") // Gson 컨버터
