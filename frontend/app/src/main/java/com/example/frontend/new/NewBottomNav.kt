@@ -19,8 +19,8 @@ fun NewBottomNav(navController: NavController) {
         NavItem("홈", Routes.NewMainScreen, Icons.Default.Home),
         NavItem("냉장고", Routes.NewFridgeScreen, Icons.Default.List),
         NavItem("추가", Routes.NewIngredientScreen, Icons.Default.AddCircle),
-        NavItem("추천", Routes.UserRecommendScreen, Icons.Default.Star),
-        NavItem("설정", Routes.SettingScreen, Icons.Default.Settings)
+        NavItem("추천", Routes.NewRecommendScreen, Icons.Default.Star),
+        NavItem("설정", Routes.NewSettingScreen, Icons.Default.Settings)
     )
 
     Column {

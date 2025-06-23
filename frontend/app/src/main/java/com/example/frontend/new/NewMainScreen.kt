@@ -22,7 +22,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.frontend.Routes
 import com.example.frontend.api.RetrofitClient
 import com.example.frontend.model.FridgeItem
-import com.example.frontend.utils.SecurePreferences
+import com.example.frontend.util.SecurePreferences
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
@@ -33,29 +33,38 @@ fun NewMainScreen(navController: NavController) {
     val userId = securePrefs.getLoginInfo().first ?: -1
 
     var fridgeItems by remember { mutableStateOf<List<FridgeItem>>(emptyList()) }
+    var showExpiredDialog by remember { mutableStateOf(false) }
+    var isAlarmChecked by remember { mutableStateOf(securePrefs.isAlarmChecked()) }
+
+    val today = LocalDate.now()
+    val notExpiredItems = fridgeItems.filter {
+        ChronoUnit.DAYS.between(today, LocalDate.parse(it.expirationDate)) >= 0
+    }
+    val expiredItems = fridgeItems.filter {
+        ChronoUnit.DAYS.between(today, LocalDate.parse(it.expirationDate)) < 0
+    }
 
     LaunchedEffect(userId) {
         if (userId != -1) {
             RetrofitClient.instance.getFridgeItems(userId).enqueue(object : retrofit2.Callback<List<FridgeItem>> {
-                override fun onResponse(
-                    call: retrofit2.Call<List<FridgeItem>>,
-                    response: retrofit2.Response<List<FridgeItem>>
-                ) {
+                override fun onResponse(call: retrofit2.Call<List<FridgeItem>>, response: retrofit2.Response<List<FridgeItem>>) {
                     if (response.isSuccessful) {
                         fridgeItems = response.body()?.filter { it.status == "보관중" } ?: emptyList()
+
+                        // 새로고침 시 만료 재료가 있으면 뱃지 다시 활성화
+                        if (expiredItems.isNotEmpty()) {
+                            isAlarmChecked = securePrefs.isAlarmChecked().not()
+                        }
                     } else {
                         Log.e("MainScreen", "냉장고 목록 불러오기 실패: ${response.code()}")
                     }
                 }
-
                 override fun onFailure(call: retrofit2.Call<List<FridgeItem>>, t: Throwable) {
                     Log.e("MainScreen", "네트워크 오류: ${t.message}")
                 }
             })
         }
     }
-
-    val sortedFridgeItems = fridgeItems.sortedBy { it.expirationDate }
 
     Scaffold(
         containerColor = Color.White,
@@ -70,36 +79,37 @@ fun NewMainScreen(navController: NavController) {
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = "Fresh Check",
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.Black
-                    )
-                    Icon(
-                        imageVector = Icons.Default.Notifications,
-                        contentDescription = "알림",
-                        tint = Color.Black
-                    )
+                    Text("Fresh Check", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color.Black)
+
+                    BadgedBox(
+                        badge = {
+                            if (expiredItems.isNotEmpty() && !isAlarmChecked) {
+                                Badge(containerColor = Color.Red) {
+                                    Text(text = if (expiredItems.size > 99) "99+" else expiredItems.size.toString(), fontSize = 10.sp, color = Color.White)
+                                }
+                            }
+                        }
+                    ) {
+                        IconButton(onClick = { showExpiredDialog = true }) {
+                            Icon(imageVector = Icons.Default.Notifications, contentDescription = "알림", tint = Color.Black)
+                        }
+                    }
                 }
-                Divider(color = Color(0xFFE0E0E0), thickness = 1.dp)
+                HorizontalDivider(thickness = 1.dp, color = Color(0xFFE0E0E0))
             }
         },
         floatingActionButton = {
-            FloatingActionButton(
-                onClick = { navController.navigate(Routes.NewCameraScreen) },
-                containerColor = Color(0xFF63B4F6),
-                contentColor = Color.White
-            ) {
-                Icon(Icons.Default.Add, contentDescription = "카메라 이동")
+            FloatingActionButton(onClick = { navController.navigate(Routes.NewCameraScreen) }, containerColor = Color(0xFF63B4F6)) {
+                Icon(Icons.Default.Add, contentDescription = "카메라 이동", tint = Color.White)
             }
         },
         floatingActionButtonPosition = FabPosition.End
     ) { padding ->
-        Column(modifier = Modifier
-            .padding(padding)
-            .background(Color.White)) {  // ← 전체 배경을 하얗게
-
+        Column(
+            modifier = Modifier
+                .padding(padding)
+                .background(Color.White)
+        ) {
             Spacer(modifier = Modifier.height(12.dp))
 
             Column(modifier = Modifier.padding(horizontal = 20.dp)) {
@@ -110,8 +120,8 @@ fun NewMainScreen(navController: NavController) {
             Spacer(modifier = Modifier.height(12.dp))
 
             Column(modifier = Modifier.padding(horizontal = 16.dp)) {
-                sortedFridgeItems.take(5).forEach { item ->
-                    val dDay = ChronoUnit.DAYS.between(LocalDate.now(), LocalDate.parse(item.expirationDate)).toInt()
+                notExpiredItems.sortedBy { it.expirationDate }.take(5).forEach { item ->
+                    val dDay = ChronoUnit.DAYS.between(today, LocalDate.parse(item.expirationDate)).toInt()
                     val dDayLabel = when {
                         dDay > 0 -> "D-$dDay"
                         dDay == 0 -> "D-DAY"
@@ -120,55 +130,77 @@ fun NewMainScreen(navController: NavController) {
                     val dDayColor = when {
                         dDay > 3 -> Color(0xFF90CAF9)
                         dDay in 1..3 -> Color(0xFFFFD54F)
-                        dDay == 0 -> Color(0xFFE57373)
                         else -> Color(0xFFEF9A9A)
                     }
 
                     Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 6.dp),
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
                         shape = RoundedCornerShape(12.dp),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color.White) // ← 카드 배경 하얗게
+                        colors = CardDefaults.cardColors(containerColor = Color.White)
                     ) {
                         Row(
-                            modifier = Modifier
-                                .padding(16.dp)
-                                .fillMaxWidth(),
+                            modifier = Modifier.padding(16.dp).fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column {
-                                Text(
-                                    text = item.name,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 16.sp,
-                                    color = Color.Black // ← 텍스트 색상
-                                )
-                                Text(
-                                    text = "만료일: ${item.expirationDate}",
-                                    fontSize = 13.sp,
-                                    color = Color.Gray
-                                )
+                                Text(item.name, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color.Black)
+                                Text("만료일: ${item.expirationDate}", fontSize = 13.sp, color = Color.Gray)
                             }
-                            Surface(
-                                color = dDayColor,
-                                shape = RoundedCornerShape(16.dp)
-                            ) {
-                                Text(
-                                    text = dDayLabel,
-                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color.White,
-                                    fontSize = 12.sp
-                                )
+                            Surface(color = dDayColor, shape = RoundedCornerShape(16.dp)) {
+                                Text(dDayLabel, modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp), fontWeight = FontWeight.Bold, color = Color.White, fontSize = 12.sp)
                             }
                         }
                     }
                 }
             }
         }
+    }
+
+    if (showExpiredDialog) {
+        AlertDialog(
+            onDismissRequest = { showExpiredDialog = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    showExpiredDialog = false
+                    isAlarmChecked = true
+                    securePrefs.saveAlarmChecked(true)  // ✅ 뱃지 상태 영구 저장
+                }) {
+                    Text("확인", color = Color.Black, fontWeight = FontWeight.Bold)
+                }
+            },
+            containerColor = Color(0xFFF9FBFF),
+            title = { Text("만료된 식재료 목록", fontWeight = FontWeight.Bold, color = Color.Black) },
+            text = {
+                if (expiredItems.isEmpty()) {
+                    Text("만료된 식재료가 없습니다.", color = Color.Black)
+                } else {
+                    Column {
+                        expiredItems.forEach { item ->
+                            Card(
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                                shape = RoundedCornerShape(12.dp),
+                                colors = CardDefaults.cardColors(containerColor = Color.White)
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(12.dp).fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column {
+                                        Text(item.name, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Color.Black)
+                                        Text("만료일: ${item.expirationDate}", fontSize = 12.sp, color = Color.Gray)
+                                    }
+                                    Surface(color = Color(0xFFEF9A9A), shape = RoundedCornerShape(16.dp)) {
+                                        Text("만료됨", modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp), fontWeight = FontWeight.Bold, color = Color.White, fontSize = 10.sp)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        )
     }
 }
 

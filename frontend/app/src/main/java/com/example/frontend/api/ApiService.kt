@@ -11,6 +11,7 @@ import com.example.frontend.model.RecommendedIngredientsResponse
 import com.example.frontend.model.RecommendedWastedIngredientsResponse
 import com.example.frontend.model.RegisterRequest
 import com.example.frontend.model.SaveReceiptRequest
+import com.example.frontend.model.TrendReasonResponse
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import okhttp3.ResponseBody
@@ -101,5 +102,26 @@ interface ApiService {
     fun getRecommendedWastedItems(
         @Path("userId") userId: Int
     ): Call<RecommendedWastedIngredientsResponse>
+
+    // 증가율
+    @GET("/api/trend/reason")
+    fun getTrendReason(
+        @Query("ingredient") ingredientName: String
+    ): Call<TrendReasonResponse>
+
+    //캘린더
+    // 특정 월에 유통기한 만료 재료가 있는 날짜 조회
+    @GET("/item/expiring-dates")
+    fun getExpiringDates(
+        @Query("year") year: Int,
+        @Query("month") month: Int,
+        @Query("userId") userId: Int  //반드시 @Query 붙여야 함
+    ): Call<List<String>>
+
+    // 특정 날짜의 만료 재료 상세 조회
+    @GET("/item/expiring")
+    fun getExpiringItems(
+        @Query("date") date: String
+    ): Call<List<FridgeItem>>
 
 }

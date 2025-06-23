@@ -1,10 +1,12 @@
-package com.example.frontend.utils
+package com.example.frontend.util
 
 import android.content.Context
 import android.os.Build
 import android.util.Log
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
+
+private const val EXPIRED_ALARM_CHECKED = "expired_alarm_checked"
 
 class SecurePreferences private constructor(context: Context) {
     private val prefs = if (isPreviewMode()) {
@@ -85,4 +87,14 @@ class SecurePreferences private constructor(context: Context) {
             apply()
         }
     }
+
+
+    fun saveAlarmChecked(checked: Boolean) {
+        prefs?.edit()?.putBoolean(EXPIRED_ALARM_CHECKED, checked)?.apply()
+    }
+    fun isAlarmChecked(): Boolean {
+        return prefs?.getBoolean(EXPIRED_ALARM_CHECKED, false) ?: false
+    }
+
+
 }

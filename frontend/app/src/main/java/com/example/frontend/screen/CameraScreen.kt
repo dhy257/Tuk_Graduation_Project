@@ -36,7 +36,7 @@ import com.example.frontend.R
 import com.example.frontend.Routes
 import com.example.frontend.extrafunc.camerafunc.uploadImageToServer
 import com.example.frontend.pretendard
-import com.example.frontend.utils.SecurePreferences
+import com.example.frontend.util.SecurePreferences
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 @Composable

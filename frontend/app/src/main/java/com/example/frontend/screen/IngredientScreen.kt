@@ -49,7 +49,7 @@ import com.example.frontend.model.CartItem
 import com.example.frontend.model.DirectAddItem
 import com.example.frontend.model.DirectAddRequest
 import com.example.frontend.pretendard
-import com.example.frontend.utils.SecurePreferences
+import com.example.frontend.util.SecurePreferences
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response

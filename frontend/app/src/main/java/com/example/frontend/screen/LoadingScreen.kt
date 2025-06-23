@@ -13,7 +13,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.navigation.NavController
 import com.example.frontend.R
 import com.example.frontend.Routes
-import com.example.frontend.utils.SecurePreferences
+import com.example.frontend.util.SecurePreferences
 import kotlinx.coroutines.delay
 
 @Composable

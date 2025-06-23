@@ -648,7 +648,7 @@ import com.example.frontend.R
 import com.example.frontend.Routes
 import com.example.frontend.extrafunc.BottomNavigationBar
 import com.example.frontend.extrafunc.navigateSafely
-import com.example.frontend.utils.SecurePreferences
+import com.example.frontend.util.SecurePreferences
 
 @Composable
 fun SettingScreen(navController: NavController) {
