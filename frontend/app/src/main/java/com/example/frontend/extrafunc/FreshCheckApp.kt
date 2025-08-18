@@ -1,6 +1,9 @@
 package com.example.frontend.extrafunc
 
+import android.util.Log
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -16,6 +19,10 @@ import com.example.frontend.screen.ReciptScreen
 import com.example.frontend.screen.RegisterScreen
 import com.example.frontend.screen.UserRecommendScreen
 import com.example.frontend.Routes
+import com.example.frontend.api.RetrofitClient
+import com.example.frontend.extrafunc.firebase.getExpiringItemsSoon
+import com.example.frontend.extrafunc.firebase.showLocalNotification
+import com.example.frontend.model.FridgeItem
 import com.example.frontend.new.NewCalendarScreen
 import com.example.frontend.new.NewCameraScreen
 import com.example.frontend.new.NewDetailScreen
@@ -32,6 +39,11 @@ import com.example.frontend.new.NewSettingScreen
 import com.example.frontend.new.NewWastedAnalysisScreen
 import com.example.frontend.screen.AnalysisDetailScreen
 import com.example.frontend.screen.SettingScreen
+import com.example.frontend.util.SecurePreferences
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
+
 //import com.example.frontend.UsedFridgeScreen
 
 //import com.example.frontend.historyListState
@@ -39,6 +51,32 @@ import com.example.frontend.screen.SettingScreen
 
 @Composable
 fun FreshCheckApp() {
+    val context = LocalContext.current
+
+    LaunchedEffect(Unit) {
+        val userId = SecurePreferences.getInstance(context).getLoginInfo().first ?: -1
+        if (userId != -1) {
+            RetrofitClient.instance.getFridgeItems(userId).enqueue(object :
+                Callback<List<FridgeItem>> {
+                override fun onResponse(call: Call<List<FridgeItem>>, response: Response<List<FridgeItem>>) {
+                    if (response.isSuccessful) {
+                        val items = response.body() ?: emptyList()
+                        val soonItems = getExpiringItemsSoon(items)
+                        soonItems.forEach {
+                            context.showLocalNotification(
+                                title = "유통기한 임박!",
+                                body = "${it.name} 재료가 ${it.expirationDate}까지입니다!"
+                            )
+                        }
+                    }
+                }
+
+                override fun onFailure(call: Call<List<FridgeItem>>, t: Throwable) {
+                    Log.e("NotificationCheck", "재료 목록 불러오기 실패: ${t.message}")
+                }
+            })
+        }
+    }
     val navController = rememberNavController()
     NavHost(navController = navController,
         startDestination = Routes.LoadingScreen,
