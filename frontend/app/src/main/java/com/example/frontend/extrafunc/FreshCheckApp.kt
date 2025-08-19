@@ -53,8 +53,41 @@ import retrofit2.Response
 fun FreshCheckApp() {
     val context = LocalContext.current
 
+//    LaunchedEffect(Unit) {
+//        val userId = SecurePreferences.getInstance(context).getLoginInfo().first ?: -1
+//        if (userId != -1) {
+//            RetrofitClient.instance.getFridgeItems(userId).enqueue(object :
+//                Callback<List<FridgeItem>> {
+//                override fun onResponse(call: Call<List<FridgeItem>>, response: Response<List<FridgeItem>>) {
+//                    if (response.isSuccessful) {
+//                        val items = response.body() ?: emptyList()
+//                        val soonItems = getExpiringItemsSoon(items)
+//                        soonItems.forEach {
+//                            context.showLocalNotification(
+//                                title = "유통기한 임박!",
+//                                body = "${it.name} 재료가 ${it.expirationDate}까지입니다!"
+//                            )
+//                        }
+//                    }
+//                }
+//
+//                override fun onFailure(call: Call<List<FridgeItem>>, t: Throwable) {
+//                    Log.e("NotificationCheck", "재료 목록 불러오기 실패: ${t.message}")
+//                }
+//            })
+//        }
+//    }
     LaunchedEffect(Unit) {
-        val userId = SecurePreferences.getInstance(context).getLoginInfo().first ?: -1
+        val securePrefs = SecurePreferences.getInstance(context)
+        val userId = securePrefs.getLoginInfo().first ?: -1
+
+        // 1. 알림 설정 확인
+        val isNotificationEnabled = securePrefs.getBoolean("notification_enabled", true)
+        if (!isNotificationEnabled) {
+            Log.d("FreshCheckApp", "알림 꺼짐 설정되어 있어 알림 전송 생략")
+            return@LaunchedEffect
+        }
+
         if (userId != -1) {
             RetrofitClient.instance.getFridgeItems(userId).enqueue(object :
                 Callback<List<FridgeItem>> {
@@ -62,6 +95,7 @@ fun FreshCheckApp() {
                     if (response.isSuccessful) {
                         val items = response.body() ?: emptyList()
                         val soonItems = getExpiringItemsSoon(items)
+
                         soonItems.forEach {
                             context.showLocalNotification(
                                 title = "유통기한 임박!",

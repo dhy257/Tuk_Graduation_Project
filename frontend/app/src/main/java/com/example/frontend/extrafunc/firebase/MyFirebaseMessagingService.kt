@@ -13,6 +13,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.example.frontend.MainActivity
 import com.example.frontend.R
+import com.example.frontend.util.SecurePreferences
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 
@@ -25,12 +26,29 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
         // 여기서 서버로 토큰 보내도 됨
     }
 
-    override fun onMessageReceived(remoteMessage: RemoteMessage) {
-        super.onMessageReceived(remoteMessage)
-        remoteMessage.notification?.let {
-            showNotification(it.title ?: "알림", it.body ?: "")
-        }
+//    override fun onMessageReceived(remoteMessage: RemoteMessage) {
+//        super.onMessageReceived(remoteMessage)
+//        remoteMessage.notification?.let {
+//            showNotification(it.title ?: "알림", it.body ?: "")
+//        }
+//    }
+override fun onMessageReceived(remoteMessage: RemoteMessage) {
+    super.onMessageReceived(remoteMessage)
+
+    val prefs = SecurePreferences.getInstance(applicationContext)
+    val isEnabled = prefs.getBoolean("notification_enabled", true)
+
+    android.util.Log.d("FCM_PREF", "알림 설정 상태: $isEnabled")
+
+    if (!isEnabled) {
+        android.util.Log.d("FCM", "사용자 설정에 따라 알림 차단됨")
+        return
     }
+
+    remoteMessage.notification?.let {
+        showNotification(it.title ?: "알림", it.body ?: "")
+    }
+}
 
     private fun showNotification(title: String, body: String) {
         val channelId = "default_channel"
