@@ -96,5 +96,13 @@ class SecurePreferences private constructor(context: Context) {
         return prefs?.getBoolean(EXPIRED_ALARM_CHECKED, false) ?: false
     }
 
+    fun setBoolean(key: String, value: Boolean) {
+        prefs?.edit()?.putBoolean(key, value)?.apply()
+    }
+
+    fun getBoolean(key: String, defaultValue: Boolean): Boolean {
+        return prefs?.getBoolean(key, defaultValue) ?: defaultValue
+    }
+
 
 }

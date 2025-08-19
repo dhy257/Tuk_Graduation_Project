@@ -258,6 +258,7 @@ fun NewFridgeScreen(navController: NavController) {
 //                                                Text("소비", color = Color.White, fontSize = 12.sp)
 //                                            }
                                             Button(
+                                                shape = RoundedCornerShape(10.dp),
                                                 onClick = {
                                                     setFridgeItemStatus(item, "사용", fridgeItems, groupedIngredients)
                                                 },
@@ -267,7 +268,11 @@ fun NewFridgeScreen(navController: NavController) {
                                                 Text("소비", color = Color.White, fontSize = 12.sp)
                                             }
 
+
+                                            Spacer(Modifier.padding(3.dp))
+
                                             Button(
+                                                shape = RoundedCornerShape(10.dp),
                                                 onClick = {
                                                     setFridgeItemStatus(item, "버림", fridgeItems, groupedIngredients)
                                                 },
