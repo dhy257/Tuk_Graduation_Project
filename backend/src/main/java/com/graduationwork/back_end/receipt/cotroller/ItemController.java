@@ -1,25 +1,25 @@
 package com.graduationwork.back_end.receipt.cotroller;
 
-import com.graduationwork.back_end.receipt.repository.UsedRepository;
-import com.graduationwork.back_end.receipt.repository.WastedRepository;
-import com.graduationwork.back_end.receipt.service.ItemService;
-import com.graduationwork.back_end.user.repository.UserRepository;
-import com.graduationwork.back_end.user.User;
 import com.graduationwork.back_end.receipt.dto.*;
 import com.graduationwork.back_end.receipt.model.Item;
 import com.graduationwork.back_end.receipt.model.ItemStatus;
 import com.graduationwork.back_end.receipt.model.Receipt;
 import com.graduationwork.back_end.receipt.repository.ItemRepository;
 import com.graduationwork.back_end.receipt.repository.ReceiptRepository;
+import com.graduationwork.back_end.receipt.repository.UsedRepository;
+import com.graduationwork.back_end.receipt.repository.WastedRepository;
+import com.graduationwork.back_end.receipt.service.ItemService;
+import com.graduationwork.back_end.user.User;
+import com.graduationwork.back_end.user.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.*;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
-import com.graduationwork.back_end.user.User;
 
 @RestController
 @RequestMapping("/item")
@@ -84,7 +84,7 @@ public class ItemController {
 
     @GetMapping("/storage")
     public ResponseEntity<List<ItemDto>> getStorageItems(@RequestParam("userId") Long userId) {
-        List<Item> items = itemRepository.findByStatusAndReceiptUserUserId(ItemStatus.보관중, userId);
+        List<Item> items = itemRepository.findByStatusAndReceipt_User_Id(ItemStatus.보관중, userId);
         List<ItemDto> responseDto = items.stream()
                 .map(ItemDto::new)
                 .collect(Collectors.toList());
@@ -112,7 +112,7 @@ public class ItemController {
         // 2. 수동 등록용 Receipt 생성 (영수증 이미지/텍스트는 없음)
         Receipt receipt = new Receipt();
         receipt.setUser(user);
-        receipt.setReceiptImage(null);
+        receipt.setReceiptImage("");  // 🔥 빈 문자열로 설정하여 null 방지
         receipt.setReceiptText("Manual entry");
         Receipt savedReceipt = receiptRepository.save(receipt);
 
@@ -137,5 +137,4 @@ public class ItemController {
                 .collect(Collectors.toList());
         return ResponseEntity.ok(responseDto);
     }
-
 }

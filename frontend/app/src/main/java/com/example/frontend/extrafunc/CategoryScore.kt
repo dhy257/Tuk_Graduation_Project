@@ -3,13 +3,12 @@ package com.example.frontend
 import com.example.frontend.screen.Ingredient
 import com.example.frontend.screen.IngredientState
 
-
 data class CategoryScore(
-    val category: String,
-    val totalItems: Int,
-    val consumedItems: Int,
-    val wastedItems: Int,
-    val freshItems: Int
+        val category: String,
+        val totalItems: Int,
+        val consumedItems: Int,
+        val wastedItems: Int,
+        val freshItems: Int
 ) {
     val score: Int
         get() = if (totalItems > 0) (consumedItems * 100) / totalItems else 0
@@ -26,11 +25,11 @@ fun calculateCategoryScores(ingredientList: List<Ingredient>): List<CategoryScor
         val total = ingredients.size
 
         CategoryScore(
-            category = category,
-            totalItems = total,
-            consumedItems = consumed,
-            wastedItems = wasted,
-            freshItems = fresh
+                category = category,
+                totalItems = total,
+                consumedItems = consumed,
+                wastedItems = wasted,
+                freshItems = fresh
         )
-    }.sortedByDescending { it.score } // 점수 높은 순 정렬
+    }.sortedByDescending { it.score } // 점수 높은 순으로 정렬
 }
