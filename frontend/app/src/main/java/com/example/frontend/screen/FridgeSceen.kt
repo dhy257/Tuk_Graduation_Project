@@ -47,6 +47,8 @@ fun FridgeScreen(navController: NavController) {
     val fridgeItems = remember { mutableStateListOf<FridgeItem>() }  // 냉장고 아이템 리스트
     val groupedIngredients = remember { mutableStateMapOf<String, MutableList<FridgeItem>>() } // 카테고리별 정렬 데이터
 
+    var showCreatedAt by remember { mutableStateOf(false) }
+
 //    // 서버에서 냉장고 데이터 가져오기
 //    LaunchedEffect(userId) {
 //        if (userId != -1) {
@@ -176,14 +178,17 @@ fun FridgeScreen(navController: NavController) {
                     ) {
                         // 소비/낭비 내역 보기 버튼
                         Button(
-                            onClick = { navController.navigate(Routes.UsedFridgeScreen) },
+                            onClick = {
+                                //navController.navigate(Routes.UsedFridgeScreen)
+                                showCreatedAt = !showCreatedAt
+                                      },
                             modifier = Modifier
                                 .wrapContentWidth()
                                 .padding(bottom = 16.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1A72D3))
                         ) {
                             Text(
-                                text = "소비/낭비 내역 보기",
+                                text = "변경",
                                 color = Color.White,
                                 fontSize = 18.sp
                             )
@@ -231,7 +236,8 @@ fun FridgeScreen(navController: NavController) {
                                                         item = ingredient,
                                                         onStateChange = { updatedItem ->
                                                             updateFridgeItemStatus(updatedItem,fridgeItems, groupedIngredients)
-                                                        }
+                                                        },
+                                                        showCreatedAt = showCreatedAt
                                                     )
                                                 }
                                             }
