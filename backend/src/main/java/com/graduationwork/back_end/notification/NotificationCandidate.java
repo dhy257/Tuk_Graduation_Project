@@ -1,14 +1,19 @@
 package com.graduationwork.back_end.notification;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
-public interface NotificationCandidate {
-    Long getItemId();
-    String getItemName();
-    LocalDate getExpirationDate();
-    Long getUserId();
-    String getPushToken();
-    String getTimezone();
-    int getAlertDays();
+import java.time.LocalDate;
+
+@Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+public class NotificationCandidate {
+    private Long userId;
+    private String fcmToken;
+    private String title;
+    private String body;
 }

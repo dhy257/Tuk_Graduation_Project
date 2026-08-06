@@ -1,22 +1,28 @@
 package com.graduationwork.back_end.notification.controller;
 
 import com.graduationwork.back_end.notification.dto.NotificationSettingsRequest;
+import com.graduationwork.back_end.notification.service.NotificationService;
 import com.graduationwork.back_end.notification.service.NotificationSettingsService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/notification/settings")
+@RequiredArgsConstructor
+@RequestMapping("/api/notifications/settings")
 public class NotificationSettingsController {
+    private final NotificationSettingsService settingsService;
+    private final NotificationService notificationService;
 
-    @Autowired
-    private NotificationSettingsService notificationSettingsService;
+    @PostMapping("/update")
+    public ResponseEntity<String> updateSettings(@RequestBody NotificationSettingsRequest request) {
+        settingsService.updateSettings(request.getUserId(), request.getEnable());
+        return ResponseEntity.ok("알림 설정이 업데이트되었습니다.");
+    }
 
-    // PUT /notification/settings 로 알림 설정을 업데이트합니다.
-    @PutMapping
-    public ResponseEntity<String> updateNotificationSettings(@RequestBody NotificationSettingsRequest request) {
-        notificationSettingsService.updateNotificationSettings(request);
-        return ResponseEntity.ok("알림 설정 업데이트 성공");
+    @PostMapping("/test")
+    public ResponseEntity<String> testNotification(@RequestParam Long userId) {
+        notificationService.sendTestNotification(userId);
+        return ResponseEntity.ok("푸시 알림 테스트 전송 완료!");
     }
 }
