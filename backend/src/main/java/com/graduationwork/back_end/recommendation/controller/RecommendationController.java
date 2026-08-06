@@ -20,10 +20,10 @@ public class RecommendationController {
         this.restTemplate = restTemplate;
     }
 
-    // 사용자가 사용한 식재료 추천 요청 시 Flask로 요청
-    @GetMapping("/used/{userId}")
-    public ResponseEntity<?> getUsedRecommendation(@PathVariable int userId) {
-        String flaskEndpoint = FLASK_URL + "/used/" + userId;
+    // 사용자가 item 식재료 추천 요청 시 Flask로 요청
+    @GetMapping("/item/{userId}")
+    public ResponseEntity<?> getItemRecommendation(@PathVariable int userId) {
+        String flaskEndpoint = FLASK_URL + "/item/" + userId;
         ResponseEntity<Map> response = restTemplate.getForEntity(flaskEndpoint, Map.class);
 
         if (response.getStatusCode().is2xxSuccessful() && response.getBody() != null) {
@@ -54,9 +54,9 @@ public class RecommendationController {
     }
 
     // 모든 사용자의 사용한 식재료 데이터 반환 (Flask 학습용)
-    @GetMapping("/used/all")
-    public List<Map<String, Object>> getAllUsedData() {
-        return recommendationService.getAllUsedData();
+    @GetMapping("/item/all")
+    public List<Map<String, Object>> getAllItemData() {
+        return recommendationService.getAllItemData();
     }
 
     // 모든 사용자의 버린 식재료 데이터 반환 (Flask 학습용)
