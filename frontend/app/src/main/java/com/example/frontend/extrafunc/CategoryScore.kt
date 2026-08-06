@@ -1,5 +1,8 @@
 package com.example.frontend
 
+import com.example.frontend.screen.Ingredient
+import com.example.frontend.screen.IngredientState
+
 
 data class CategoryScore(
     val category: String,

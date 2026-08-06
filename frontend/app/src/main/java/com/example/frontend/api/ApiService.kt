@@ -6,12 +6,17 @@ import com.example.frontend.model.LoginRequest
 import com.example.frontend.model.LoginResponse
 import com.example.frontend.model.RegisterRequest
 import com.example.frontend.model.RegisterResponse
+import com.example.frontend.model.SaveReceiptRequest
+import okhttp3.MultipartBody
+import okhttp3.RequestBody
 import okhttp3.ResponseBody
 import retrofit2.Call
 import retrofit2.http.Body
 import retrofit2.http.GET
+import retrofit2.http.Multipart
 import retrofit2.http.POST
 import retrofit2.http.PUT
+import retrofit2.http.Part
 import retrofit2.http.Query
 
 // 아이템 상태 변경 요청 데이터 클래스
@@ -37,5 +42,16 @@ interface ApiService {
 
     @POST("/item/direct-add")
     fun directAddItems(@Body request: DirectAddRequest): Call<Void>
+
+
+    @Multipart
+    @POST("receipt/upload?file")
+    fun uploadReceipt(
+        @Part file: MultipartBody.Part,
+        @Part("userId") userId: RequestBody
+    ): Call<ResponseBody>
+
+    @POST("/item/save")
+    fun saveReceiptItems(@Body request: SaveReceiptRequest): Call<List<FridgeItem>>
 
 }
