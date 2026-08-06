@@ -25,7 +25,8 @@ public class SecurityConfig {
                                 "/api/cart/**",   // HEAD에서 추가
                                 "/api/recommend/**",
                                 "/notification/**",   // HEAD에서 추가
-                                "/recommend/**"   // develop에서 추가
+                                "/recommend/**",// develop에서 추가
+                                "/analysis/**"
                         ).permitAll()
                         .anyRequest().authenticated() // 그 외 나머지는 인증 필요
                 )

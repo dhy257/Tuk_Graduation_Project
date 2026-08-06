@@ -2,11 +2,10 @@ package com.graduationwork.back_end.receipt.dto;
 
 public class PredictedItemDto {
     private Long receiptId;
-    private String productName;
+    private String productName;  // 사용자에게 보여줄 이름 (후처리된)
     private String category;
 
-    public PredictedItemDto() {
-    }
+    public PredictedItemDto() {}
 
     public PredictedItemDto(Long receiptId, String productName, String category) {
         this.receiptId = receiptId;

@@ -27,7 +27,7 @@ public class Receipt {
     private String receiptImage;
 
     @Lob
-    @Column(name = "receipt_text")
+    @Column(name = "receipt_text",columnDefinition = "LONGTEXT")
     private String receiptText;
 
     @CreationTimestamp
