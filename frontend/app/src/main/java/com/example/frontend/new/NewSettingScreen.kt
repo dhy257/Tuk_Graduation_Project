@@ -1,5 +1,6 @@
 package com.example.frontend.new
 
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -27,7 +28,12 @@ fun NewSettingScreen(navController: NavController) {
     val securePrefs = remember { SecurePreferences.getInstance(context) }
     val (userId, username, email) = securePrefs.getLoginInfo()
 
-    var isNotificationOn by remember { mutableStateOf(true) }
+    //var isNotificationOn by remember { mutableStateOf(true) }
+    var isNotificationOn by remember {
+        mutableStateOf(
+            securePrefs.getBoolean("notification_enabled", true)
+        )
+    }
 
     Scaffold(
         containerColor = Color.White,
@@ -49,7 +55,7 @@ fun NewSettingScreen(navController: NavController) {
                         color = Color.Black
                     )
                 }
-                Divider(color = Color(0xFFE0E0E0), thickness = 1.dp)
+                HorizontalDivider(thickness = 1.dp, color = Color(0xFFE0E0E0))
             }
         }
     ) { padding ->
@@ -64,7 +70,7 @@ fun NewSettingScreen(navController: NavController) {
             SettingCard(title = "유저네임", content = username ?: "")
             SettingCard(title = "이메일", content = email ?: "")
 
-            Divider(color = Color(0xFFE0E0E0))
+            HorizontalDivider(color = Color(0xFFE0E0E0))
 
             Text("유통기한 알림 설정", fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
             Row(
@@ -77,16 +83,20 @@ fun NewSettingScreen(navController: NavController) {
                     checked = isNotificationOn,
                     onCheckedChange = {
                         isNotificationOn = it
-                        // TODO: 설정 저장 필요시 구현
+                        securePrefs.setBoolean("notification_enabled", it)
+
+                        val message = if (it) "알림이 켜졌습니다." else "알림이 꺼졌습니다."
+                        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
                     },
                     colors = SwitchDefaults.colors(checkedThumbColor = Color(0xFF63B4F6))
                 )
             }
 
-            Divider(color = Color(0xFFE0E0E0))
+            HorizontalDivider(color = Color(0xFFE0E0E0))
 
             Text("기타", fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
             Button(
+                shape = RoundedCornerShape(10.dp),
                 onClick = {
                     securePrefs.clearLoginInfo()
                     navController.navigate(Routes.NewLoginScreen)
