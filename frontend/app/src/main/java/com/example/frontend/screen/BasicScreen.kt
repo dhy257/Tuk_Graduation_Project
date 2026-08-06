@@ -29,12 +29,12 @@ fun BasicScreen(navController: NavController) {
     val purchasedItems = remember { mutableStateListOf<String>() }
 
     // 데이터 불러오기
-    LaunchedEffect(Unit) {
-        val topWasted = getTopWastedItems(context)
-        val topPurchased = getTopPurchasedItems(context)
-        wastedItems.addAll(topWasted)
-        purchasedItems.addAll(topPurchased)
-    }
+//    LaunchedEffect(Unit) {
+//        val topWasted = getTopWastedItems(context)
+//        val topPurchased = getTopPurchasedItems(context)
+//        wastedItems.addAll(topWasted)
+//        purchasedItems.addAll(topPurchased)
+//    }
 
     // 가장 외부 배경색 맞추기 박스
     Box(
