@@ -9,6 +9,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -157,44 +158,65 @@ fun ReciptScreen(navController: NavController) {
                     ) {
                         var showDatePicker by remember { mutableStateOf(false) }
                         var datePickerTargetIndex by remember { mutableStateOf(-1) }
-                        LazyColumn(modifier = Modifier.weight(1f)) {
+//                        LazyColumn(modifier = Modifier.weight(1f)) {
+//                            itemsIndexed(receiptList) { index, item ->
+//                                Row(
+//                                    modifier = Modifier
+//                                        .fillMaxWidth()
+//                                        .padding(vertical = 8.dp),
+//                                    horizontalArrangement = Arrangement.SpaceBetween
+//                                ) {
+//                                    EditableField(
+//                                        index = index,
+//                                        value = item.productName,
+//                                        onUpdateItem = { idx, newName ->
+//                                            receiptList[idx] =
+//                                                item.copy(productName = newName)  // 이름 변경 즉시 반영
+//                                        }
+//                                    )
+//
+//                                    EditableDropdown(
+//                                        index = index,
+//                                        selected = item.category,
+//                                        items = foodCategories,
+//                                        onUpdateItem = { idx, newCategory ->
+//                                            receiptList[idx] =
+//                                                item.copy(category = newCategory)  // 카테고리 변경 즉시 반영
+//                                        }
+//                                    )
+//
+//                                    TextButton(onClick = {
+//                                        datePickerTargetIndex = index
+//                                        showDatePicker = true
+//                                    }) {
+//                                        Text(
+//                                            item.expirationDate ?: "날짜 선택",
+//                                            fontSize = 14.sp,
+//                                            color = Color.Black
+//                                        )
+//                                    }
+//                                }
+//                            }
+//                        }
+                        LazyColumn(
+                            modifier = Modifier.weight(1f),
+                            contentPadding = PaddingValues(vertical = 8.dp)
+                        ) {
                             itemsIndexed(receiptList) { index, item ->
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(vertical = 8.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    EditableField(
-                                        index = index,
-                                        value = item.productName,
-                                        onUpdateItem = { idx, newName ->
-                                            receiptList[idx] =
-                                                item.copy(productName = newName)  // 이름 변경 즉시 반영
-                                        }
-                                    )
-
-                                    EditableDropdown(
-                                        index = index,
-                                        selected = item.category,
-                                        items = foodCategories,
-                                        onUpdateItem = { idx, newCategory ->
-                                            receiptList[idx] =
-                                                item.copy(category = newCategory)  // 카테고리 변경 즉시 반영
-                                        }
-                                    )
-
-                                    TextButton(onClick = {
-                                        datePickerTargetIndex = index
+                                ReceiptItemCard(
+                                    item = item,
+                                    index = index,
+                                    onUpdateName = { idx, newName ->
+                                        receiptList[idx] = receiptList[idx].copy(productName = newName)
+                                    },
+                                    onUpdateCategory = { idx, newCategory ->
+                                        receiptList[idx] = receiptList[idx].copy(category = newCategory)
+                                    },
+                                    onDateClick = { idx ->
+                                        datePickerTargetIndex = idx
                                         showDatePicker = true
-                                    }) {
-                                        Text(
-                                            item.expirationDate ?: "날짜 선택",
-                                            fontSize = 14.sp,
-                                            color = Color.Black
-                                        )
                                     }
-                                }
+                                )
                             }
                         }
                         //val context = LocalContext.current
@@ -248,54 +270,50 @@ fun ReciptScreen(navController: NavController) {
     }
 }
 
+@Composable
+fun ReceiptItemCard(
+    item: ReceiptItem,
+    index: Int,
+    onUpdateName: (Int, String) -> Unit,
+    onUpdateCategory: (Int, String) -> Unit,
+    onDateClick: (Int) -> Unit
+) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 6.dp, horizontal = 12.dp),
+        shape = RoundedCornerShape(12.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            EditableField(
+                index = index,
+                value = item.productName,
+                onUpdateItem = onUpdateName
+            )
 
-//fun saveReceiptItems(
-//    context: Context, // 추가
-//    items: List<ReceiptItem>,
-//    onClearList: () -> Unit
-//) {
-//    if (items.isEmpty()) {
-//        Toast.makeText(context, "영수증의 재료들을 저장했습니다!", Toast.LENGTH_SHORT).apply {
-//            setGravity(android.view.Gravity.CENTER, 0, 0)
-//        }.show()
-//        Log.e("ReciptScreen", "❌ 저장할 항목이 없습니다.")
-//        return
-//    }
-//
-//    val receiptId = items.first().receiptId
-//    Log.d("saveReceiptItems", "📄 저장 요청 - receiptId: $receiptId, items: $items")
-//
-//    val saveItems = items.map {
-//        SaveReceiptItem(
-//            productName = it.productName,
-//            category = it.category,
-//            expirationDate = it.expirationDate ?: "2025-12-31"
-//        )
-//    }
-//
-//    val request = SaveReceiptRequest(receiptId, saveItems)
-//
-//    RetrofitClient.instance.saveReceiptItems(request).enqueue(object :
-//        Callback<List<FridgeItem>> {
-//        override fun onResponse(call: Call<List<FridgeItem>>, response: Response<List<FridgeItem>>) {
-//            if (response.isSuccessful) {
-//                Log.d("saveReceiptItems", "✅ 저장 성공")
-//                Toast.makeText(context, "영수증을 저장했습니다!", Toast.LENGTH_SHORT).show()  // 여기 추가
-//                onClearList()
-//            } else {
-//                val errorMessage = "영수증 저장 실패: ${response.code()}"
-//                Toast.makeText(context, errorMessage, Toast.LENGTH_SHORT).show()
-//                Log.e("saveReceiptItems", errorMessage)
-//            }
-//        }
-//
-//        override fun onFailure(call: Call<List<FridgeItem>>, t: Throwable) {
-//            val errorMessage = "네트워크 오류: ${t.message}"
-//            Toast.makeText(context, errorMessage, Toast.LENGTH_SHORT).show()
-//            Log.e("saveReceiptItems", errorMessage)
-//        }
-//    })
-//}
+            Spacer(modifier = Modifier.height(8.dp))
+
+            EditableDropdown(
+                index = index,
+                selected = item.category,
+                items = listOf("가공식품", "간식", "신선식품", "어패류", "유제품", "육류", "음료", "조미식품", "즉석식품"),
+                onUpdateItem = onUpdateCategory
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            TextButton(onClick = { onDateClick(index) }) {
+                Text(
+                    text = item.expirationDate ?: "날짜 선택",
+                    fontSize = 14.sp,
+                    color = Color(0xFF1A72D3)
+                )
+            }
+        }
+    }
+}
 
 fun saveReceiptItems(
     context: Context,
