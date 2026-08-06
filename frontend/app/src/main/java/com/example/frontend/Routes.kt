@@ -17,4 +17,13 @@ object Routes {
     var SettingScreen = "SettingScreen"
     var UserRecommendScreen = "UserRecommendScreen"
     var AnalysisDetailScreen = "AnalysisDetailScreen"
+
+    var NewMainScreen = "NewMainScreen"
+    var NewLoginScreen = "NewLoginScreen"
+    var NewRegisterScreen = "NewRegisterScreen"
+    var NewIngredientScreen = "NewIngredientScreen"
+    var NewCameraScreen = "NewCameraScreen"
+    var NewReceiptScreen = "NewReceiptScreen"
+    var NewFridgeScreen = "NewFridgeScreen"
+
 }

@@ -29,15 +29,26 @@ fun LoadingScreen(navController: NavController) {
         val sharedPreferences = SecurePreferences.getInstance(context)
         val isLoggedIn = sharedPreferences.isLoggedIn()
 
+//        if (isLoggedIn) {
+//            navController.navigate(Routes.MainScreen) {
+//                popUpTo(Routes.LoadingScreen) { inclusive = true }
+//            }
+//        } else {
+//            navController.navigate(Routes.LoginScreen) {
+//                popUpTo(Routes.LoadingScreen) { inclusive = true }
+//            }
+//        }
+
         if (isLoggedIn) {
-            navController.navigate(Routes.MainScreen) {
+            navController.navigate(Routes.NewMainScreen) {
                 popUpTo(Routes.LoadingScreen) { inclusive = true }
             }
         } else {
-            navController.navigate(Routes.LoginScreen) {
+            navController.navigate(Routes.NewLoginScreen) {
                 popUpTo(Routes.LoadingScreen) { inclusive = true }
             }
         }
+
     }
 
     Image(
