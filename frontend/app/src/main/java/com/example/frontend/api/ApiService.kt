@@ -1,5 +1,7 @@
 package com.example.frontend.api
 
+import com.example.frontend.model.AnalysisCategoryDetailResponse
+import com.example.frontend.model.AnalysisSummaryResponse
 import com.example.frontend.model.CartAddRequest
 import com.example.frontend.model.CartItem
 import com.example.frontend.model.DirectAddRequest
@@ -73,4 +75,16 @@ interface ApiService {
     @DELETE("/api/cart/{userId}")
     fun clearCart(@Path("userId") userId: Int): Call<Void>
 
+    // 분석 요약 점수 (총점 + 카테고리 점수들)
+    @GET("/analysis/summary")
+    fun getUserSummary(
+        @Query("user_id") userId: Int
+    ): Call<AnalysisSummaryResponse>
+
+    // ✅ 특정 카테고리 상세 분석 점수 및 품목들
+    @GET("/analysis/category")
+    fun getCategoryDetail(
+        @Query("user_id") userId: Int,
+        @Query("category") categoryId: Int
+    ): Call<AnalysisCategoryDetailResponse>
 }
