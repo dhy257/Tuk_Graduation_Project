@@ -16,4 +16,5 @@ object Routes {
     var AnalysisScreen = "AnalysisScreen"
     var SettingScreen = "SettingScreen"
     var UserRecommendScreen = "UserRecommendScreen"
+    var AnalysisDetailScreen = "AnalysisDetailScreen"
 }
