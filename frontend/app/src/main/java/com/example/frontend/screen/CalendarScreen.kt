@@ -1,6 +1,7 @@
 package com.example.frontend.screen
 
 import android.Manifest
+import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
@@ -33,10 +34,16 @@ import androidx.navigation.compose.rememberNavController
 import com.example.frontend.DynamicTopBar
 import com.example.frontend.R
 import com.example.frontend.addExpiryToCalendar
+import com.example.frontend.api.RetrofitClient
 import com.example.frontend.checkCalendarPermission
 import com.example.frontend.extrafunc.BottomNavigationBar
 import com.example.frontend.getCalendarEvents
+import com.example.frontend.model.FridgeItem
 import com.example.frontend.pretendard
+import com.example.frontend.utils.SecurePreferences
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
@@ -51,12 +58,58 @@ fun CalendarScreen(navController: NavController) {
 
     val context = LocalContext.current
 
-    //앱 내 재료 데이터 (항상 정상 표시됨)
-    val ingredientsByDate = remember {
-        mutableStateMapOf<LocalDate, List<Ingredient>>().apply {
-            fridgeList.groupBy { it.expiryDate }.forEach { (date, ingredients) ->
-                this[date] = ingredients
-            }
+//    //앱 내 재료 데이터 (항상 정상 표시됨)
+//    val ingredientsByDate = remember {
+//        mutableStateMapOf<LocalDate, List<Ingredient>>().apply {
+//            fridgeList.groupBy { it.expiryDate }.forEach { (date, ingredients) ->
+//                this[date] = ingredients
+//            }
+//        }
+//    }
+
+    val securePrefs = SecurePreferences.getInstance(context)
+    val userId = securePrefs.getLoginInfo().first ?: -1  // 로그인된 유저 ID 가져오기
+    var fridgeItems by remember { mutableStateOf<List<FridgeItem>>(emptyList()) }
+    var ingredientsByDate by remember { mutableStateOf<Map<LocalDate, List<Ingredient>>>(emptyMap()) }
+
+    LaunchedEffect(userId) {
+        if (userId != -1) {
+            RetrofitClient.instance.getFridgeItems(userId).enqueue(object : Callback<List<FridgeItem>> {
+                override fun onResponse(call: Call<List<FridgeItem>>, response: Response<List<FridgeItem>>) {
+                    if (response.isSuccessful) {
+                        response.body()?.let { items ->
+                            fridgeItems = items.filter { it.status == "보관중" }  // 보관중만 표시
+
+                            // 🔥 서버 데이터 -> ingredientsByDate로 변환 (여기서 바로 변환해야 데이터 반영됨)
+                            ingredientsByDate = fridgeItems.groupBy {
+                                LocalDate.parse(it.expirationDate)
+                            }.mapValues { (_, items) ->
+                                items.map { item ->
+                                    Ingredient(
+                                        name = item.name,
+                                        category = item.category,
+                                        addedDate = LocalDate.parse(item.expirationDate).minusDays(7), // 임의 로직
+                                        expiryDate = LocalDate.parse(item.expirationDate),
+                                        state = when (item.status) {
+                                            "보관중" -> IngredientState.FRESH
+                                            "사용" -> IngredientState.CONSUMED
+                                            "버림" -> IngredientState.WASTED
+                                            else -> IngredientState.FRESH
+                                        },
+                                        stateChangeDate = LocalDate.now() // 임시값
+                                    )
+                                }
+                            }
+                        }
+                    } else {
+                        Log.e("DDayBar", "냉장고 아이템 불러오기 실패: ${response.code()}")
+                    }
+                }
+
+                override fun onFailure(call: Call<List<FridgeItem>>, t: Throwable) {
+                    Log.e("DDayBar", "네트워크 오류: ${t.message}")
+                }
+            })
         }
     }
 

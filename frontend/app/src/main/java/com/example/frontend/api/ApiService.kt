@@ -3,9 +3,7 @@ package com.example.frontend.api
 import com.example.frontend.model.DirectAddRequest
 import com.example.frontend.model.FridgeItem
 import com.example.frontend.model.LoginRequest
-import com.example.frontend.model.LoginResponse
 import com.example.frontend.model.RegisterRequest
-import com.example.frontend.model.RegisterResponse
 import com.example.frontend.model.SaveReceiptRequest
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
@@ -19,9 +17,10 @@ import retrofit2.http.PUT
 import retrofit2.http.Part
 import retrofit2.http.Query
 
-// 아이템 상태 변경 요청 데이터 클래스
+//// 아이템 상태 변경 요청 데이터 클래스
 data class UpdateItemStatusRequest(
     val itemId: Int,
+    val userId: Int,  // ← 요거 추가
     val status: String
 )
 
@@ -37,6 +36,8 @@ interface ApiService {
     @GET("item/storage")
     fun getFridgeItems(@Query("userId") userId: Int): Call<List<FridgeItem>>
 
+    //    @PUT("/item/status")
+//    fun updateItemStatus(@Body request: UpdateItemStatusRequest): Call<FridgeItem>
     @PUT("/item/status")
     fun updateItemStatus(@Body request: UpdateItemStatusRequest): Call<FridgeItem>
 

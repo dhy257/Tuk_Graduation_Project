@@ -35,6 +35,8 @@ import com.example.frontend.utils.SecurePreferences
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 
 
 @Composable
@@ -45,6 +47,34 @@ fun FridgeScreen(navController: NavController) {
     val fridgeItems = remember { mutableStateListOf<FridgeItem>() }  // 냉장고 아이템 리스트
     val groupedIngredients = remember { mutableStateMapOf<String, MutableList<FridgeItem>>() } // 카테고리별 정렬 데이터
 
+//    // 서버에서 냉장고 데이터 가져오기
+//    LaunchedEffect(userId) {
+//        if (userId != -1) {
+//            RetrofitClient.instance.getFridgeItems(userId).enqueue(object : Callback<List<FridgeItem>> {
+//                override fun onResponse(call: Call<List<FridgeItem>>, response: Response<List<FridgeItem>>) {
+//                    if (response.isSuccessful) {
+//                        response.body()?.let { items ->
+//                            fridgeItems.clear()
+//                            fridgeItems.addAll(items)
+//                            groupedIngredients.clear()
+//
+//                            // 카테고리별로 분류
+//                            items.groupBy { it.category }.forEach { (category, itemList) ->
+//                                groupedIngredients[category] = itemList.toMutableList()
+//                            }
+//                        }
+//                    }
+//                    else {
+//                        Log.e("FridgeScreen", "냉장고 아이템 불러오기 실패: ${response.code()}")
+//                    }
+//                }
+//                override fun onFailure(call: Call<List<FridgeItem>>, t: Throwable) {
+//                    Log.e("FridgeScreen", "네트워크 오류: ${t.message}")
+//                }
+//            })
+//        }
+//    }
+    //임시 Dday -1 안보이게//
     // 서버에서 냉장고 데이터 가져오기
     LaunchedEffect(userId) {
         if (userId != -1) {
@@ -53,11 +83,19 @@ fun FridgeScreen(navController: NavController) {
                     if (response.isSuccessful) {
                         response.body()?.let { items ->
                             fridgeItems.clear()
-                            fridgeItems.addAll(items)
-                            groupedIngredients.clear()
 
-                            // 카테고리별로 분류
-                            items.groupBy { it.category }.forEach { (category, itemList) ->
+                            val today = LocalDate.now()
+
+                            // 🔥 D-Day가 -1인 것들은 제외하고 추가
+                            val filteredItems = items.filter {
+                                val dDay = ChronoUnit.DAYS.between(today, LocalDate.parse(it.expirationDate))
+                                dDay.toInt() != -1  // 🔥 -1인거 제거
+                            }
+
+                            fridgeItems.addAll(filteredItems)
+
+                            groupedIngredients.clear()
+                            filteredItems.groupBy { it.category }.forEach { (category, itemList) ->
                                 groupedIngredients[category] = itemList.toMutableList()
                             }
                         }
@@ -192,7 +230,7 @@ fun FridgeScreen(navController: NavController) {
                                                     ShowFridgeItem(
                                                         item = ingredient,
                                                         onStateChange = { updatedItem ->
-                                                            updateFridgeItemStatus(updatedItem, fridgeItems, groupedIngredients)
+                                                            updateFridgeItemStatus(updatedItem,fridgeItems, groupedIngredients)
                                                         }
                                                     )
                                                 }
@@ -221,6 +259,67 @@ fun FridgeScreen(navController: NavController) {
     }
 }
 
+//fun updateFridgeItemStatus(
+//    item: FridgeItem,
+//    fridgeItems: MutableList<FridgeItem>,
+//    groupedIngredients: MutableMap<String, MutableList<FridgeItem>>
+//) {
+//    val newStatus = when (item.status) {
+//        "보관중" -> "사용"
+//        "사용" -> "버림"
+//        "버림" -> "보관중"
+//        else -> "보관중"
+//    }
+//
+//    val updatedItem = item.copy(status = newStatus)
+//    val index = fridgeItems.indexOfFirst { it.id == item.id }
+//
+//    if (index != -1) {
+//        fridgeItems.removeAt(index)
+//
+//        if (newStatus == "보관중") {
+//            fridgeItems.add(updatedItem)
+//        }
+//    }
+//
+//    val updatedMap = groupedIngredients.toMutableMap()
+//    val currentCategory = item.category
+//
+//    updatedMap[currentCategory]?.let { items ->
+//        val itemIndex = items.indexOfFirst { it.id == item.id }
+//        if (itemIndex != -1) {
+//            items.removeAt(itemIndex)
+//        }
+//
+//        if (newStatus == "보관중") {
+//            items.add(updatedItem)
+//        }
+//
+//        // 💣 여기서 0개면 아예 삭제
+//        if (items.isEmpty()) {
+//            updatedMap.remove(currentCategory)
+//        } else {
+//            updatedMap[currentCategory] = items.toList().toMutableList()
+//        }
+//    }
+//
+//    groupedIngredients.clear()
+//    groupedIngredients.putAll(updatedMap)
+//
+//    // 서버 업데이트 요청
+//    val request = UpdateItemStatusRequest(item.id, newStatus)
+//    RetrofitClient.instance.updateItemStatus(request).enqueue(object : Callback<FridgeItem> {
+//        override fun onResponse(call: Call<FridgeItem>, response: Response<FridgeItem>) {
+//            if (!response.isSuccessful) {
+//                Log.e("FridgeScreen", "상태 변경 실패: ${response.code()} - ${response.errorBody()?.string()}")
+//            }
+//        }
+//
+//        override fun onFailure(call: Call<FridgeItem>, t: Throwable) {
+//            Log.e("FridgeScreen", "네트워크 오류: ${t.message}")
+//        }
+//    })
+//}
 fun updateFridgeItemStatus(
     item: FridgeItem,
     fridgeItems: MutableList<FridgeItem>,
@@ -257,7 +356,6 @@ fun updateFridgeItemStatus(
             items.add(updatedItem)
         }
 
-        // 💣 여기서 0개면 아예 삭제
         if (items.isEmpty()) {
             updatedMap.remove(currentCategory)
         } else {
@@ -268,8 +366,13 @@ fun updateFridgeItemStatus(
     groupedIngredients.clear()
     groupedIngredients.putAll(updatedMap)
 
-    // 서버 업데이트 요청
-    val request = UpdateItemStatusRequest(item.id, newStatus)
+    // 🔥 userId 추가해서 요청
+    val request = UpdateItemStatusRequest(
+        itemId = item.id,
+        userId = item.userId,  // <- 여기서 userId 꺼내서 전송!
+        status = newStatus
+    )
+
     RetrofitClient.instance.updateItemStatus(request).enqueue(object : Callback<FridgeItem> {
         override fun onResponse(call: Call<FridgeItem>, response: Response<FridgeItem>) {
             if (!response.isSuccessful) {
@@ -282,6 +385,7 @@ fun updateFridgeItemStatus(
         }
     })
 }
+
 
 @Preview(showBackground = true)
 @Composable
