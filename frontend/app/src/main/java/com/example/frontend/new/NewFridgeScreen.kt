@@ -28,6 +28,7 @@ import com.example.frontend.api.RetrofitClient
 import com.example.frontend.api.UpdateItemStatusRequest
 import com.example.frontend.extrafunc.BottomNavigationBar
 import com.example.frontend.model.FridgeItem
+import com.example.frontend.screen.updateFridgeItemStatus
 import com.example.frontend.util.SecurePreferences
 import retrofit2.Call
 import retrofit2.Callback
@@ -146,6 +147,55 @@ fun NewFridgeScreen(navController: NavController) {
                                     else -> items
                                 }
 
+//                                sortedItems.forEach { item ->
+//                                    val daysLeft = ChronoUnit.DAYS.between(LocalDate.now(), LocalDate.parse(item.expirationDate)).toInt()
+//                                    val textColor = if (sortIndex == 0) {
+//                                        when {
+//                                            daysLeft <= 3 -> Color.Red
+//                                            daysLeft <= 7 -> Color(0xFFF57C00)
+//                                            else -> Color(0xFF1045A1)
+//                                        }
+//                                    } else {
+//                                        Color.DarkGray
+//                                    }
+//
+//                                    Card(
+//                                        modifier = Modifier
+//                                            .fillMaxWidth()
+//                                            .padding(vertical = 4.dp),
+//                                        colors = CardDefaults.cardColors(containerColor = Color.White),
+//                                        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+//                                        shape = RoundedCornerShape(10.dp)
+//                                    ) {
+//                                        Row(
+//                                            modifier = Modifier.padding(12.dp).fillMaxWidth(),
+//                                            verticalAlignment = Alignment.CenterVertically
+//                                        ) {
+//                                            Icon(
+//                                                painter = painterResource(id = getImageForCategory(item.category)),
+//                                                contentDescription = "category icon",
+//                                                modifier = Modifier.size(32.dp).padding(end = 12.dp),
+//                                                tint = Color.Unspecified
+//                                            )
+//                                            Column(modifier = Modifier.weight(1f)) {
+//                                                Text(
+//                                                    text = item.name,
+//                                                    fontSize = 16.sp,
+//                                                    fontWeight = FontWeight.Bold,
+//                                                    color = Color.Black
+//                                                )
+//                                                Text(
+//                                                    text = if (sortIndex == 0)
+//                                                        "유통기한: ${item.expirationDate}"
+//                                                    else
+//                                                        "구매일자: ${item.createdAt.split("T")[0]}",
+//                                                    fontSize = 14.sp,
+//                                                    color = textColor
+//                                                )
+//                                            }
+//                                        }
+//                                    }
+//                                }
                                 sortedItems.forEach { item ->
                                     val daysLeft = ChronoUnit.DAYS.between(LocalDate.now(), LocalDate.parse(item.expirationDate)).toInt()
                                     val textColor = if (sortIndex == 0) {
@@ -167,34 +217,75 @@ fun NewFridgeScreen(navController: NavController) {
                                         shape = RoundedCornerShape(10.dp)
                                     ) {
                                         Row(
-                                            modifier = Modifier.padding(12.dp).fillMaxWidth(),
-                                            verticalAlignment = Alignment.CenterVertically
+                                            modifier = Modifier
+                                                .padding(12.dp)
+                                                .fillMaxWidth(),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.SpaceBetween
                                         ) {
-                                            Icon(
-                                                painter = painterResource(id = getImageForCategory(item.category)),
-                                                contentDescription = "category icon",
-                                                modifier = Modifier.size(32.dp).padding(end = 12.dp),
-                                                tint = Color.Unspecified
-                                            )
-                                            Column(modifier = Modifier.weight(1f)) {
-                                                Text(
-                                                    text = item.name,
-                                                    fontSize = 16.sp,
-                                                    fontWeight = FontWeight.Bold,
-                                                    color = Color.Black
+                                            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                                                Icon(
+                                                    painter = painterResource(id = getImageForCategory(item.category)),
+                                                    contentDescription = "category icon",
+                                                    modifier = Modifier.size(32.dp).padding(end = 12.dp),
+                                                    tint = Color.Unspecified
                                                 )
-                                                Text(
-                                                    text = if (sortIndex == 0)
-                                                        "유통기한: ${item.expirationDate}"
-                                                    else
-                                                        "구매일자: ${item.createdAt.split("T")[0]}",
-                                                    fontSize = 14.sp,
-                                                    color = textColor
-                                                )
+                                                Column {
+                                                    Text(
+                                                        text = item.name,
+                                                        fontSize = 16.sp,
+                                                        fontWeight = FontWeight.Bold,
+                                                        color = Color.Black
+                                                    )
+                                                    Text(
+                                                        text = if (sortIndex == 0)
+                                                            "유통기한: ${item.expirationDate}"
+                                                        else
+                                                            "구매일자: ${item.createdAt.split("T")[0]}",
+                                                        fontSize = 14.sp,
+                                                        color = textColor
+                                                    )
+                                                }
                                             }
+
+//                                            Button(
+//                                                onClick = {
+//                                                    updateFridgeItemStatus(item, fridgeItems, groupedIngredients)
+//                                                },
+//                                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1A72D3)),
+//                                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
+//                                            ) {
+//                                                Text("소비", color = Color.White, fontSize = 12.sp)
+//                                            }
+                                            Button(
+                                                onClick = {
+                                                    setFridgeItemStatus(item, "사용", fridgeItems, groupedIngredients)
+                                                },
+                                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1A72D3)),
+                                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
+                                            ) {
+                                                Text("소비", color = Color.White, fontSize = 12.sp)
+                                            }
+
+                                            Button(
+                                                onClick = {
+                                                    setFridgeItemStatus(item, "버림", fridgeItems, groupedIngredients)
+                                                },
+                                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD32F2F)),
+                                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
+                                            ) {
+                                                Text("버림", color = Color.White, fontSize = 12.sp)
+                                            }
+
+
                                         }
                                     }
+
+
                                 }
+
+
+
                             }
                         }
                     }
@@ -202,6 +293,48 @@ fun NewFridgeScreen(navController: NavController) {
             }
         }
     }
+}
+
+fun setFridgeItemStatus(
+    item: FridgeItem,
+    newStatus: String,
+    fridgeItems: MutableList<FridgeItem>,
+    groupedIngredients: MutableMap<String, MutableList<FridgeItem>>
+) {
+    val index = fridgeItems.indexOfFirst { it.id == item.id }
+
+    if (index != -1) fridgeItems.removeAt(index)
+
+    val updatedMap = groupedIngredients.toMutableMap()
+    val currentCategory = item.category
+
+    updatedMap[currentCategory]?.let { items ->
+        val itemIndex = items.indexOfFirst { it.id == item.id }
+        if (itemIndex != -1) items.removeAt(itemIndex)
+
+        if (items.isEmpty()) {
+            updatedMap.remove(currentCategory)
+        } else {
+            updatedMap[currentCategory] = items.toMutableList()
+        }
+    }
+
+    groupedIngredients.clear()
+    groupedIngredients.putAll(updatedMap)
+
+    // 서버 상태 업데이트
+    val request = UpdateItemStatusRequest(item.id, item.userId, newStatus)
+    RetrofitClient.instance.updateItemStatus(request).enqueue(object : Callback<FridgeItem> {
+        override fun onResponse(call: Call<FridgeItem>, response: Response<FridgeItem>) {
+            if (!response.isSuccessful) {
+                Log.e("FridgeScreen", "상태 변경 실패: ${response.code()} - ${response.errorBody()?.string()}")
+            }
+        }
+
+        override fun onFailure(call: Call<FridgeItem>, t: Throwable) {
+            Log.e("FridgeScreen", "네트워크 오류: ${t.message}")
+        }
+    })
 }
 
 @Preview(showBackground = true)
