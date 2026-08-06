@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import com.graduationwork.back_end.receipt.model.Item;
 import com.graduationwork.back_end.receipt.model.ItemStatus;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Repository
@@ -23,4 +24,11 @@ public interface ItemRepository extends JpaRepository<Item, Long> {
             "JOIN user_notification un ON u.id = un.user_id " +
             "WHERE i.status = '보관중'", nativeQuery = true)
     List<NotificationCandidate> findNotificationCandidates();
+
+    // 특정 날짜에 유통기한이 만료되는 식재료 조회
+    List<Item> findByExpirationDate(LocalDate expirationDate);
+
+    // 특정 월에 유통기한이 만료되는 날짜 목록 조회
+    @Query("SELECT DISTINCT i.expirationDate FROM Item i WHERE YEAR(i.expirationDate) = :year AND MONTH(i.expirationDate) = :month")
+    List<LocalDate> findDistinctExpirationDates(int year, int month);
 }
