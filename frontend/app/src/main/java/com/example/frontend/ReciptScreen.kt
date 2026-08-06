@@ -3,22 +3,8 @@ package com.example.frontend
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,122 +12,112 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.frontend.extrafunc.BottomNavigationBar
-import com.example.frontend.extrafunc.navigateSafely
 
 @Preview(showBackground = true)
 @Composable
 fun PreviewReciptScreen() {
-    ReciptScreen(navController = rememberNavController()) // 네비게이션 컨트롤러 추가
+    ReciptScreen(navController = rememberNavController())
 }
 
 @Composable
-fun ReciptScreen(
-    navController: NavController
-) {
-
-    Image(
-        modifier = Modifier
-            .fillMaxSize()
-            //하단 바 맞추기
-            .padding(
-                bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-            ),
-        painter = painterResource(R.drawable.main_screen),
-        contentDescription = null,
-        contentScale = ContentScale.Crop
-    )
-
-    BackHandler(
-    ) { }
-
-    IconButton(modifier = Modifier.padding(
-        15.dp
-    ),
-        onClick = {
-            navController.navigate(Routes.IngredientScreen)
-        }
-    ) {
-        Icon(
-            modifier = Modifier.size(35.dp),
-            painter = painterResource(R.drawable.back_arrow),
-            contentDescription = null,
-            tint = Color.White,
-        )
-    }
-
-    Box {
-        Text(
-            modifier = Modifier.padding(25.dp, 115.dp),
-            text = "영수증화면",
-            fontSize = 25.sp,
-            fontFamily = pretendard,
-            fontWeight = FontWeight(900),
-            color = Color(0xFF1A72D3)
-        )
-    }
-
+fun ReciptScreen(navController: NavController) {
+    // 뒤로 가기 방지
+    BackHandler { }
+    // OCR 결과 받아오기
     val receiptText = navController.previousBackStackEntry
         ?.savedStateHandle
         ?.get<String>("receiptText") ?: "OCR 결과 없음"
 
-    Column(
-        modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(color = Color(0xFF90CAF8))
     ) {
+        //배경 이미지 박스
         Box(
             modifier = Modifier
-                .background(Color.White)
-                .wrapContentSize()
+                .fillMaxSize()
+                .padding(
+                    top = WindowInsets.statusBars.asPaddingValues()
+                        .calculateTopPadding(), //상단바만큼 패딩
+                    bottom = WindowInsets.navigationBars.asPaddingValues()
+                        .calculateBottomPadding() //하단바만큼 패딩
+                )
         ) {
+            // 배경 이미지 (FillBounds 적용)
+            Image(
+                modifier = Modifier.fillMaxSize(),
+                painter = painterResource(R.drawable.main_screen),
+                contentDescription = null,
+                contentScale = ContentScale.FillBounds
+            )
+
+            // 탑바 적용 (뒤로 가기 버튼 포함)
+            DynamicTopBar(navController = navController, currentRoute = "receiptScreen")
             Column(
-                modifier = Modifier.padding(16.dp),
+                modifier = Modifier
+                    .fillMaxSize(),
+                verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text("영수증 내역", fontSize = 24.sp, fontWeight = FontWeight.Bold)
-
-                Spacer(modifier = Modifier.height(16.dp))
-
+                // 제목
                 Text(
-                    text = receiptText, // OCR 결과를 그대로 표시
-                    fontSize = 16.sp
+                    text = "영수증 내역",
+                    fontSize = 30.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFF1A72D3),
+                    modifier = Modifier
+                        .fillMaxWidth(),
+                    textAlign = TextAlign.Center
                 )
 
-                Spacer(modifier = Modifier.height(32.dp))
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(16.dp), contentAlignment = Alignment.Center
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxSize(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center //세로 중앙
+                    ) {
 
-                Button(onClick = { navController.popBackStack() }) {
-                    Text("뒤로가기")
+                        Text(
+                            text = "영수증 내역",
+                            fontSize = 24.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        Text(
+                            text = receiptText, // OCR 결과 표시
+                            fontSize = 16.sp
+                        )
+
+                    }
                 }
+
+            }
+
+            // 하단 네비게이션 바
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.Bottom
+            ) {
+                BottomNavigationBar(
+                    selectedTab = "CalendarScreen",
+                    onTabSelected = { },
+                    navController = navController
+                )
             }
         }
     }
-
-
-    Column(
-        modifier = Modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-
-        Spacer(modifier = Modifier.weight(1f))
-
-        BottomNavigationBar(
-            selectedTab = "CalendarScreen",
-            onTabSelected = {
-                if (it != "Profile") { // 오른쪽 버튼은 비활성화
-                    navigateSafely(navController, it)
-                }
-            },
-            navController = navController
-        )
-    }
-
-
 }
-
-
