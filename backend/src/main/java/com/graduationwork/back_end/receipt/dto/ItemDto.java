@@ -5,6 +5,7 @@ import com.graduationwork.back_end.receipt.model.ItemStatus; // 🔥 ItemStatus�
 
 
 public class ItemDto {
+    private Long id;
     private String name;
     private String category;
     private String expirationDate;
@@ -20,13 +21,18 @@ public class ItemDto {
 
     // 🔥 새로 추가할 생성자 (Item 객체를 직접 받을 수 있도록)
     public ItemDto(Item item) {
+        this.id = item.getId();
         this.name = item.getName();
         this.category = item.getCategory();
         this.expirationDate = item.getExpirationDate() != null ? item.getExpirationDate().toString() : null;
         this.status = item.getStatus().toString();
+
     }
 
     // ✅ Getter 추가 (JSON 직렬화를 위해 필요할 수 있음)
+
+    public Long getId() {return id;}
+
     public String getName() {
         return name;
     }

@@ -1,33 +1,66 @@
 package com.example.frontend
+
 import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.snapshots.SnapshotStateList
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.frontend.api.RetrofitClient
+import com.example.frontend.model.FridgeItem
+import com.example.frontend.utils.SecurePreferences
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
 @Composable
 fun DDayBar() {
-    val sortedIngredients = fridgeList
-        .filter { it.state == IngredientState.FRESH }
-        .sortedBy { it.expiryDate }
+    val context = LocalContext.current
+    val securePrefs = SecurePreferences.getInstance(context)
+    val userId = securePrefs.getLoginInfo().first ?: -1 // 로그인된 유저 ID 가져오기
+
+    // 서버에서 받은 데이터를 저장할 리스트
+    var fridgeItems by remember { mutableStateOf<List<FridgeItem>>(emptyList()) }
+
+    //서버에서 데이터 가져오기 (뷰모델 없이 직접 API 호출)
+    LaunchedEffect(userId) {
+        if (userId != -1) {
+            RetrofitClient.instance.getFridgeItems(userId).enqueue(object : Callback<List<FridgeItem>> {
+                override fun onResponse(call: Call<List<FridgeItem>>, response: Response<List<FridgeItem>>) {
+                    if (response.isSuccessful) {
+                        response.body()?.let { items ->
+                            fridgeItems = items.filter { it.status == "보관중" } // "보관중" 상태만 필터링
+                            Log.d("DDayBar", "서버에서 받은 냉장고 아이템 개수: ${items.size}")
+                        }
+                    } else {
+                        Log.e("DDayBar", "냉장고 아이템 불러오기 실패: ${response.code()}")
+                    }
+                }
+
+                override fun onFailure(call: Call<List<FridgeItem>>, t: Throwable) {
+                    Log.e("DDayBar", "네트워크 오류: ${t.message}")
+                }
+            })
+        }
+    }
+
+    val sortedIngredients = fridgeItems
+        .sortedBy { it.expirationDate }
         .take(3)
 
-    Log.d("FridgeListLog", "DDayBar에 전달된 fridgeList: $fridgeList")
-
     if (sortedIngredients.isEmpty()) {
-        // ✅ 재료가 없을 때 가운데 정렬된 메시지 표시
+        // 재료가 없을 때 가운데 정렬된 메시지 표시
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -57,9 +90,9 @@ fun DDayBar() {
             )
 
             sortedIngredients.forEach { ingredient ->
-                val dDay = ChronoUnit.DAYS.between(LocalDate.now(), ingredient.expiryDate).toInt()
+                val dDay = ChronoUnit.DAYS.between(LocalDate.now(), LocalDate.parse(ingredient.expirationDate)).toInt()
 
-                // ✅ D-Day 색상 설정
+                // D-Day 색상 설정
                 val dDayColor = when {
                     dDay == 0 -> Color(0xFFD32F2F) // 당일 (빨강)
                     dDay in 1..3 -> Color(0xFFFFA000) // 1~3일 (주황)

@@ -8,6 +8,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.util.Log
+import android.widget.Button
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -35,6 +36,7 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.frontend.extrafunc.BottomNavigationBar
 import com.example.frontend.extrafunc.navigateSafely
+import com.example.frontend.utils.SecurePreferences
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
@@ -347,6 +349,17 @@ fun SettingScreen(navController: NavController) {
                                 Text("테스트 우선")
                             }
                         }
+                        //
+                        Spacer(modifier = Modifier.height(15.dp))
+                        Button(
+                            onClick = {
+                                logoutUser(navController, context)
+                                navController.navigate("LoginScreen")
+                            }
+                        ){
+                            Text("로그아웃")
+                        }
+                        //
                     }
 
 
@@ -592,4 +605,11 @@ fun testPriorityAlarmMultiple(
 @Composable
 fun PreviewSettingScreen() {
     SettingScreen(navController = rememberNavController())
+}
+
+fun logoutUser(navController: NavController, context: Context) {
+    SecurePreferences.getInstance(context).clearLoginInfo() // 로그인 정보 삭제
+    navController.navigate(Routes.LoginScreen) {
+        popUpTo(Routes.MainScreen) { inclusive = true } // 스택에서 메인 화면 제거
+    }
 }
