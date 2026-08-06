@@ -17,7 +17,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/user")
-public class AuthController {
+public class    AuthController {
 
     @Autowired
     private UserService userService;

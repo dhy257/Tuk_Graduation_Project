@@ -2,12 +2,12 @@ import requests
 from flask import Flask, jsonify
 import pandas as pd
 from sklearn.neighbors import NearestNeighbors
+from datetime import datetime, timedelta, timezone
 
 app = Flask(__name__)
-
 SPRING_API_BASE_URL = "http://localhost:8080/api/recommend"
 
-# KNN 학습 함수
+# ✅ KNN 학습 함수 (wasted 용)
 def train_knn(df):
     if df.empty:
         print("🚨 [Flask] 학습할 데이터가 없습니다! 모델을 생성할 수 없습니다.")
@@ -21,7 +21,7 @@ def train_knn(df):
     print("✅ [Flask] KNN 모델 학습이 완료되었습니다.")
     return model, df_matrix
 
-# 추천 생성 함수
+# ✅ 유사 사용자 추천 (wasted 전용)
 def get_recommendations(user_id, model, df_matrix):
     if model is None:
         print(f"🚨 [Flask] KNN 모델이 학습되지 않았습니다. 추천을 생성할 수 없습니다.")
@@ -48,13 +48,35 @@ def get_recommendations(user_id, model, df_matrix):
     print(f"✅ [Flask] 사용자 {user_id}에 대한 추천 결과: {recommendations}")
     return recommendations
 
-# 사용한 식재료 추천
+# ✅ 트렌드 기반 추천 (used 전용)
+def get_trending_ingredients(df, user_id, top_n=5):
+    print("🔍 [Flask] 최근 인기 식재료 분석 중...")
+
+    if "used_at" not in df.columns:
+        print("❌ 'used_at' 컬럼이 없어 트렌드 분석이 불가능합니다.")
+        return []
+
+    df["used_at"] = pd.to_datetime(df["used_at"])
+
+    cutoff_date = datetime.now(timezone.utc) - timedelta(days=30)
+    recent_df = df[df["used_at"] >= cutoff_date]
+
+    user_recent = recent_df[recent_df["user_id"] == user_id]["ingredient_name"].unique()
+    print(f"📌 [Flask] 사용자 {user_id}의 최근 사용 재료: {user_recent}")
+
+    all_trends = recent_df["ingredient_name"].value_counts().index.tolist()
+    filtered = [item for item in all_trends if item not in user_recent]
+
+    top_items = filtered[:top_n]
+    print(f"✅ [Flask] 사용자 {user_id}에게 추천할 트렌드 재료 TOP {top_n}: {top_items}")
+    return top_items
+
+# ✅ 사용한 식재료 추천 (트렌드 기반)
 @app.route("/recommend/used/<int:user_id>", methods=["GET"])
 def recommend_used(user_id):
-    print(f"🔍 [Flask] 사용자 {user_id}의 사용한 식재료 추천 요청을 받았습니다.")
+    print(f"🔍 [Flask] 사용자 {user_id}의 트렌드 기반 사용한 식재료 추천 요청을 받았습니다.")
 
     spring_response = requests.get(f"{SPRING_API_BASE_URL}/used/all")
-
     if spring_response.status_code != 200:
         print("🚨 [Flask] Spring 서버에서 사용한 식재료 데이터를 가져오는 데 실패했습니다.")
         return jsonify({"error": "Spring 서버에서 데이터를 가져오는 데 실패했습니다."}), 500
@@ -63,8 +85,7 @@ def recommend_used(user_id):
     df_used = pd.DataFrame(data)
     print(f"✅ [Flask] Spring 서버에서 {len(df_used)}개의 사용한 식재료 데이터를 받았습니다.")
 
-    model_used, df_user_ingredient = train_knn(df_used)
-    recommendations = get_recommendations(user_id, model_used, df_user_ingredient)
+    recommendations = get_trending_ingredients(df_used, user_id)
 
     print(f"🚀 [Flask] 추천 결과를 Spring 서버로 전송합니다: {recommendations}")
     save_response = requests.post(f"{SPRING_API_BASE_URL}/save", json={
@@ -80,13 +101,12 @@ def recommend_used(user_id):
         print(f"🚨 [Flask] Spring 서버에 추천 결과 저장 실패! (사용자 {user_id})")
         return jsonify({"error": "Spring 서버에 추천 결과 저장 실패"}), 500
 
-# 버린 식재료 추천
+# ✅ 버린 식재료 추천 (KNN 기반)
 @app.route("/recommend/wasted/<int:user_id>", methods=["GET"])
 def recommend_wasted(user_id):
     print(f"🔍 [Flask] 사용자 {user_id}의 버린 식재료 추천 요청을 받았습니다.")
 
     spring_response = requests.get(f"{SPRING_API_BASE_URL}/wasted/all")
-
     if spring_response.status_code != 200:
         print("🚨 [Flask] Spring 서버에서 버린 식재료 데이터를 가져오는 데 실패했습니다.")
         return jsonify({"error": "Spring 서버에서 데이터를 가져오는 데 실패했습니다."}), 500
