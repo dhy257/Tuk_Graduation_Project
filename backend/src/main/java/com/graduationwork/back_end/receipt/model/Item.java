@@ -1,16 +1,23 @@
 package com.graduationwork.back_end.receipt.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.graduationwork.back_end.user.User;
 import jakarta.persistence.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
+@Table(name = "item")
 public class Item {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @ManyToOne
+    @JoinColumn(name = "user_id", nullable = false) // ✅ user_id를 user(id)와 연결
+    private User user;
+
 
     // Receipt와 다대일 관계 (외래키: receipt_id)
     @ManyToOne
@@ -77,4 +84,8 @@ public class Item {
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
     }
+
+    public User getUser() {return user;}
+    public void setUser(User user) {this.user = user;}
+    public Long getUserId() {return user.getUserId();}
 }

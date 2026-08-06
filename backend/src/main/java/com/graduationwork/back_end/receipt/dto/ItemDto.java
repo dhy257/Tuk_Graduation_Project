@@ -5,14 +5,15 @@ import com.graduationwork.back_end.receipt.model.ItemStatus; // 🔥 ItemStatus�
 
 
 public class ItemDto {
-    private Long id;
+    private Long userId;
     private String name;
     private String category;
     private String expirationDate;
     private String status;
 
     // 🔥 기존 생성자 (여전히 필요할 수 있음)
-    public ItemDto(String name, String category, String expirationDate, String status) {
+    public ItemDto(String name, Long userId, String category, String expirationDate, String status) {
+        this.userId = userId;
         this.name = name;
         this.category = category;
         this.expirationDate = expirationDate;
@@ -21,7 +22,7 @@ public class ItemDto {
 
     // 🔥 새로 추가할 생성자 (Item 객체를 직접 받을 수 있도록)
     public ItemDto(Item item) {
-        this.id = item.getId();
+        this.userId = item.getUserId();
         this.name = item.getName();
         this.category = item.getCategory();
         this.expirationDate = item.getExpirationDate() != null ? item.getExpirationDate().toString() : null;
@@ -37,6 +38,7 @@ public class ItemDto {
         return name;
     }
 
+    public Long getUserId() { return userId; }
     public String getCategory() {
         return category;
     }

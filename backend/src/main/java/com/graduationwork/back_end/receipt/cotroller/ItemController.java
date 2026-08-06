@@ -1,6 +1,10 @@
 package com.graduationwork.back_end.receipt.cotroller;
 
+import com.graduationwork.back_end.receipt.repository.UsedRepository;
+import com.graduationwork.back_end.receipt.repository.WastedRepository;
+import com.graduationwork.back_end.receipt.service.ItemService;
 import com.graduationwork.back_end.user.repository.UserRepository;
+import com.graduationwork.back_end.user.User;
 import com.graduationwork.back_end.receipt.dto.*;
 import com.graduationwork.back_end.receipt.model.Item;
 import com.graduationwork.back_end.receipt.model.ItemStatus;
@@ -21,6 +25,13 @@ import com.graduationwork.back_end.user.User;
 @RequestMapping("/item")
 public class ItemController {
 
+    private final ItemService itemService;
+
+    @Autowired
+    public ItemController(ItemService itemService) {
+        this.itemService = itemService;
+    }
+
     @Autowired
     private ReceiptRepository receiptRepository;
 
@@ -30,6 +41,13 @@ public class ItemController {
     @Autowired
     private UserRepository userRepository;
 
+
+    @Autowired
+    private UsedRepository usedRepository;
+
+    @Autowired
+    private WastedRepository wastedRepository;
+
     /**
      * 사용자가 최종 수정한 상품 정보를 받아 해당 Receipt에 연결된 Item DB 저장
      */
@@ -38,10 +56,15 @@ public class ItemController {
         Receipt receipt = receiptRepository.findById(request.getReceiptId())
                 .orElseThrow(() -> new RuntimeException("해당 영수증을 찾을 수 없습니다."));
 
+        // userId를 이용해 User 조회
+        User user = userRepository.findById(request.getUserId())
+                .orElseThrow(() -> new RuntimeException("해당 사용자를 찾을 수 없습니다."));
+
         List<Item> savedItems = new ArrayList<>();
         request.getItems().forEach(dto -> {
             Item item = new Item();
             item.setReceipt(receipt);
+            item.setUser(user);
             item.setName(dto.getProductName());
             item.setCategory(dto.getCategory());
             item.setStatus(ItemStatus.보관중);
@@ -69,19 +92,13 @@ public class ItemController {
     }
     @PutMapping("/status")
     public ResponseEntity<?> updateItemStatus(@RequestBody UpdateItemStatusRequest request) {
-        Optional<Item> optionalItem = itemRepository.findById(request.getItemId());
-        if (!optionalItem.isPresent()) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Item not found");
-        }
-        Item item = optionalItem.get();
         try {
-            // 요청한 상태가 enum에 정의된 값인지 확인 (대소문자 주의)
-            ItemStatus newStatus = ItemStatus.valueOf(request.getStatus());
-            item.setStatus(newStatus);
-            itemRepository.save(item);
-            return ResponseEntity.ok(new ItemDto(item));
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body("Invalid status: " + request.getStatus());
+            // ✅ ItemService를 사용하여 상태 변경 및 used/wasted 테이블 업데이트
+            Item updatedItem = itemService.updateItemStatus(request.getItemId(), ItemStatus.valueOf(request.getStatus()), request.getUserId());
+            return ResponseEntity.ok(new ItemDto(updatedItem));
+            } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+
         }
     }
 
