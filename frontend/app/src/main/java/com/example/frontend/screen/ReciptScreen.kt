@@ -42,7 +42,7 @@ import com.example.frontend.model.FridgeItem
 import com.example.frontend.model.ReceiptItem
 import com.example.frontend.model.SaveReceiptItem
 import com.example.frontend.model.SaveReceiptRequest
-import com.example.frontend.utils.SecurePreferences
+import com.example.frontend.util.SecurePreferences
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import retrofit2.Call

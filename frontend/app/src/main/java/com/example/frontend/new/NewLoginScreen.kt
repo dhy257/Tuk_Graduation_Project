@@ -28,7 +28,7 @@ import com.example.frontend.extrafunc.CustomAlertDialog
 import com.example.frontend.extrafunc.CustomTextField
 import com.example.frontend.model.LoginRequest
 import com.example.frontend.pretendard
-import com.example.frontend.utils.SecurePreferences
+import com.example.frontend.util.SecurePreferences
 import okhttp3.ResponseBody
 import org.json.JSONException
 import org.json.JSONObject

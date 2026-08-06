@@ -28,7 +28,7 @@ import com.example.frontend.api.RetrofitClient
 import com.example.frontend.api.UpdateItemStatusRequest
 import com.example.frontend.extrafunc.BottomNavigationBar
 import com.example.frontend.model.FridgeItem
-import com.example.frontend.utils.SecurePreferences
+import com.example.frontend.util.SecurePreferences
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
